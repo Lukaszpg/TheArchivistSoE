@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <link rel="icon" href="../favicon.ico" />
+    <link rel="stylesheet" href="./armory.css" />
+    <link
+      rel="preload"
+      href="../ExocetBlizzardMixedCaps-Medium-CeveHi9Z.otf"
+      as="font"
+      type="font/otf"
+      crossorigin
+    />
+    <title>Armory · Sanctuary of Exile</title>
+  </head>
+  <body>
+    <header>
+      <div class="top wrap">
+        <svg class="crest" viewBox="0 0 70 76" aria-hidden="true">
+          <defs>
+            <linearGradient id="metal" x2="0.5" y2="1">
+              <stop stop-color="#846133" />
+              <stop offset=".46" stop-color="#ffe2a0" />
+              <stop offset=".66" stop-color="#a47639" />
+              <stop offset="1" stop-color="#573411" />
+            </linearGradient>
+            <path id="wing" d="M32 22 4 5l7 16 15 9-16-5 5 10 13 3-11 1 4 7 11 2z" />
+          </defs>
+          <g fill="url(#metal)">
+            <use href="#wing" />
+            <use href="#wing" transform="translate(70 0) scale(-1 1)" />
+            <path d="M35 0 41 16l-6 10-6-10zm0 12L17 30l4 21 14 24 14-24 4-21z" />
+          </g>
+          <path fill="#130d09" stroke="#543a1c" d="m35 18 14 14-4 18-10 18-10-18-4-18z" />
+          <path fill="#891e0f" stroke="#edb86b" d="M35 25 44 38 35 58 26 38z" />
+          <path fill="#ff7237" d="m35 26 1 14-9-2z" />
+          <path fill="#48100b" d="m35 56 1-16 7-2z" />
+        </svg>
+        <div class="brand">
+          <div>Sanctuary of Exile</div>
+          <h1>Armory</h1>
+        </div>
+        <a href="../" class="wiki"
+          >The Archivist
+          <svg class="arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13 13 3M4 3h9v9" /></svg
+        ></a>
+        <div class="actions">
+          <button id="open">
+            <svg viewBox="0 0 24 24"><path d="M12 16V3m-6 6 6-6 6 6M4 15v5h16v-5" /></svg>Import<span>&nbsp;Save</span>
+          </button>
+          <button id="share" class="gold">
+            <svg viewBox="0 0 24 24">
+              <path
+                d="M10 14a5 5 0 0 0 7 0l4-4a5 5 0 0 0-7-7l-2 2M14 10a5 5 0 0 0-7 0l-4 4a5 5 0 0 0 7 7l2-2"
+              /></svg
+            >Share<span>&nbsp;Build</span>
+          </button>
+        </div>
+      </div>
+    </header>
+    <noscript>Enable JavaScript to read a local save or shared build.</noscript>
+    <div id="status" role="alert" hidden></div>
+    <nav class="wrap mobile" aria-label="Build sections">
+      <a href="#character">Character</a><a href="#equipment">Equipment</a><a href="#skills">Skills</a>
+    </nav>
+    <main class="wrap" id="build" hidden>
+      <section id="character"></section>
+      <section id="equipment"></section>
+      <section id="skills"></section>
+    </main>
+    <footer class="wrap">
+      <span>SoE v14.0.0</span>
+      <button id="notes">How stats are calculated</button>
+      <a href="https://github.com/Lukaszpg/TheArchivistSoE"
+        >Source <svg class="arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13 13 3M4 3h9v9" /></svg
+      ></a>
+    </footer>
+    <div id="tip" hidden></div>
+    <dialog id="modal">
+      <button id="close" aria-label="Close">×</button>
+      <div id="content"></div>
+    </dialog>
+    <div id="drop" hidden>Drop your .d2s save</div>
+    <input id="file" type="file" accept=".d2s" hidden />
+    <script type="module" src="./armory.js"></script>
+  </body>
+</html>
