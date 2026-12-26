@@ -80,7 +80,7 @@ function character() {
       )
       .join('')
   $('#character').innerHTML = `
-    <div class="portrait" style="--cx:${(b.cls % 3) * 50}%;--cy:${Math.floor(b.cls / 3) * 50}%">
+    <div class="portrait" data-class="${cls}">
       <div class="hero"></div>
       <span class="badge">${sample ? 'Example build' : b.hc ? 'Hardcore' : 'Softcore'}</span>
       <div class="identity"><h2>${esc(b.name)}</h2><div>Level ${b.stats[12]} ${cls} <em>◆</em> ${diffs[b.difficulty]}</div></div>

@@ -281,24 +281,42 @@ h2 i:before {
   margin: 5px 5px 0;
   position: relative;
   overflow: hidden;
-  background: #080808;
+  background: #000;
   border-radius: 5px 5px 0 0;
 }
+
+/* Source coordinates in the 228 × 2048 left column. Keep the faces aligned
+   independently of the save format's class order and the panel width. */
+.portrait[data-class='Amazon']      { --start: 85;   --height: 255; --center: 120; }
+.portrait[data-class='Paladin']     { --start: 361;  --height: 268; --center: 106; }
+.portrait[data-class='Sorceress']   { --start: 641;  --height: 255; --center: 100; }
+.portrait[data-class='Assassin']    { --start: 916;  --height: 286; --center: 108; }
+.portrait[data-class='Necromancer'] { --start: 1222; --height: 272; --center: 108; }
+.portrait[data-class='Druid']       { --start: 1507; --height: 278; --center: 112; }
+.portrait[data-class='Barbarian']   { --start: 1793; --height: 254; --center: 108; }
+
+.portrait[data-class='Amazon'] .hero { clip-path: none; }
+.portrait[data-class='Paladin'] .hero { clip-path: polygon(0 0, 72% 0, 72% 7%, 100% 7%, 100% 100%, 0 100%); }
 .hero {
-  background: url(heroes.webp) var(--cx) var(--cy) / 300% 300%;
   position: absolute;
-  width: 100%;
-  aspect-ratio: 1;
-  left: 0;
-  top: -6%;
-  transform: scale(1.025);
+  height: calc(100% - 27px);
+  aspect-ratio: 228 / var(--height);
+  top: 0;
+  left: 50%;
+  transform: translateX(calc(-100% * var(--center) / 228));
+  background: url(portraits.jpg) no-repeat;
+  background-size: 100% calc(100% * 2048 / var(--height));
+  background-position: 0 calc(100% * var(--start) / (2048 - var(--height)));
+  /* Keep the comparison sheet labels outside the visible window. */
+  clip-path: polygon(0 0, 78% 0, 78% 14%, 100% 14%, 100% 100%, 0 100%);
+  mask-image: radial-gradient(47% 67% at 47% 30%, black 70%, transparent 95%);
 }
 .portrait:after {
   content: '';
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(transparent 35%, #0d0d0d66 56%, #0e0e0e 96%),
+    linear-gradient(transparent 46%, #0e0e0eaa 67%, #0e0e0e 84%),
     radial-gradient(ellipse at center, transparent 40%, #0007);
 }
 .identity,
@@ -1019,9 +1037,6 @@ h4 {
   }
   footer a {
     font-size: 11px;
-  }
-  .hero {
-    top: -11%;
   }
   .storage {
     margin-top: 0;
