@@ -4678,6 +4678,8 @@ export default function App() {
                     <span className="footerLeft">by <a className="footerGitLink" target="_blank"
                                                        href="https://github.com/Lukaszpg">MindH1ve</a></span>
 
+                <a className="footerRight" href={import.meta.env.BASE_URL + "armory/"}>Armory</a>
+
                 <a
                     className="footerRight"
                     href={LATEST_RELEASE}
