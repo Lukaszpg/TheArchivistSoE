@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="armory-links" content="" />
+    <meta name="referrer" content="no-referrer" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <link rel="stylesheet" href="../theme.css" />
+    <link rel="icon" type="image/png" sizes="32x32" href="./favicon.png" />
+    <link rel="icon" type="image/svg+xml" sizes="any" href="./crest.svg" />
+    <link rel="stylesheet" href="./armory.css" />
+    <link
+      rel="preload"
+      href="../ExocetBlizzardMixedCaps-Medium-CeveHi9Z.otf"
+      as="font"
+      type="font/otf"
+      crossorigin
+    />
+    <title>Armory · Sanctuary of Exile</title>
+  </head>
+  <body>
+    <header>
+      <div class="top wrap">
+        <img class="crest" src="./crest.svg" alt="" />
+        <div class="brand">
+          <div>Sanctuary of Exile</div>
+          <h1>Armory</h1>
+        </div>
+        <a href="../" class="wiki"
+          >The Archivist
+          <svg class="arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13 13 3M4 3h9v9" /></svg
+        ></a>
+        <div class="actions">
+          <button id="open">
+            <svg viewBox="0 0 24 24"><path d="M12 16V3m-6 6 6-6 6 6M4 15v5h16v-5" /></svg>Import<span>&nbsp;Save</span>
+          </button>
+          <button id="share" class="gold">
+            <svg viewBox="0 0 24 24">
+              <path
+                d="M10 14a5 5 0 0 0 7 0l4-4a5 5 0 0 0-7-7l-2 2M14 10a5 5 0 0 0-7 0l-4 4a5 5 0 0 0 7 7l2-2"
+              /></svg
+            >Share<span>&nbsp;Build</span>
+          </button>
+        </div>
+      </div>
+    </header>
+    <noscript>Enable JavaScript to read a local save or shared build.</noscript>
+    <div id="status" role="alert" hidden></div>
+    <nav class="wrap mobile" aria-label="Build sections">
+      <a href="#character">Character</a><a href="#equipment">Equipment</a><a href="#skills">Skills</a>
+    </nav>
+    <main class="wrap" id="build" hidden>
+      <section id="character"></section>
+      <section id="equipment"></section>
+      <section id="skills"></section>
+    </main>
+    <footer class="wrap">SoE v14.0.0</footer>
+    <div id="tip" hidden></div>
+    <dialog id="modal">
+      <button id="close" aria-label="Close">×</button>
+      <div id="content"></div>
+    </dialog>
+    <div id="drop" hidden>Drop your .d2s save</div>
+    <input id="file" type="file" accept=".d2s" hidden />
+    <script type="module" src="./armory.js"></script>
+  </body>
+</html>
