@@ -1,0 +1,36 @@
+/* Shared by The Archivist and the static Armory. */
+:root {
+    --bg: #0b0b0c;
+    --gold2: #6b4b16;
+    --text: #d9d3c7;
+    --muted: #9a948a;
+
+    --c-white: #f3f3f3;
+    --c-blue: #6fb6ff;
+    --c-gold: #c7b790;
+    --c-green: #6cff6c;
+    --c-gray: #bcb6ad;
+    --c-red: #ff6b6b;
+    --c-orange: #caa14a;
+
+    --page-background: radial-gradient(
+            ellipse at bottom,
+            rgba(255, 255, 255, 0.09) 0,
+            rgba(255, 255, 255, 0.02) 30%,
+            rgba(0, 0, 0, 1) 70%
+    ),
+    #050608;
+    --panel-background: linear-gradient(180deg, rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0.35));
+    --panel-border: rgba(255, 255, 255, 0.09);
+    --bar-background: linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.02));
+    --control-background: rgba(0, 0, 0, 0.35);
+    --control-border: rgba(255, 255, 255, 0.14);
+    --control-text: rgba(255, 255, 255, 0.85);
+    --active-background: linear-gradient(
+            180deg,
+            rgba(202, 161, 74, 0.3),
+            rgba(107, 75, 22, 0.25)
+    );
+    --active-border: rgba(202, 161, 74, 0.55);
+    --button-border: rgba(202, 161, 74, 0.45);
+}

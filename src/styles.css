@@ -43,13 +43,7 @@ body {
     flex-direction: column;
     overflow-x: hidden;
 
-    background: radial-gradient(
-            ellipse at bottom,
-            rgba(255, 255, 255, 0.09) 0,
-            rgba(255, 255, 255, 0.02) 30%,
-            rgba(0, 0, 0, 1) 70%
-    ),
-    #050608;
+    background: var(--page-background);
 }
 
 /* -------------------------------------------------------------------------- */
@@ -64,19 +58,6 @@ body {
 }
 
 :root {
-    --bg: #0b0b0c;
-    --gold2: #6b4b16;
-    --text: #d9d3c7;
-    --muted: #9a948a;
-
-    --c-white: #f3f3f3;
-    --c-blue: #6fb6ff;
-    --c-gold: #c7b790;
-    --c-green: #6cff6c;
-    --c-gray: #bcb6ad;
-    --c-red: #ff6b6b;
-    --c-orange: #caa14a;
-
     --app-max: 1300px;
     --app-pad: 16px;
 }
@@ -123,8 +104,8 @@ body {
 
 /* Left column: list */
 .listPanel {
-    background: linear-gradient(180deg, rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0.35));
-    border: 1px solid rgba(255, 255, 255, 0.09);
+    background: var(--panel-background);
+    border: 1px solid var(--panel-border);
     border-radius: 12px;
     box-shadow: 0 14px 30px rgba(0, 0, 0, 0.45);
     overflow: hidden;
@@ -191,7 +172,7 @@ body {
     gap: 10px;
     align-items: center;
     padding: 10px 12px;
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.02));
+    background: var(--bar-background);
     border: 1px solid rgba(255, 255, 255, 0.08);
     border-radius: 10px;
     box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
@@ -236,20 +217,16 @@ body {
     user-select: none;
     padding: 10px 14px;
     border-radius: 10px;
-    background: rgba(0, 0, 0, 0.35);
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    color: rgba(255, 255, 255, 0.85);
+    background: var(--control-background);
+    border: 1px solid var(--control-border);
+    color: var(--control-text);
     font-size: 18px;
     letter-spacing: 0.3px;
 }
 
 .tab.active {
-    background: linear-gradient(
-            180deg,
-            rgba(202, 161, 74, 0.3),
-            rgba(107, 75, 22, 0.25)
-    );
-    border-color: rgba(202, 161, 74, 0.55);
+    background: var(--active-background);
+    border-color: var(--active-border);
     color: var(--c-white);
 }
 
@@ -296,7 +273,7 @@ body {
 .filtersPanel select {
     background: rgba(0, 0, 0, 0.4);
     color: var(--text);
-    border: 1px solid rgba(255, 255, 255, 0.14);
+    border: 1px solid var(--control-border);
     border-radius: 8px;
     padding: 10px 12px;
     outline: none;
@@ -331,12 +308,8 @@ body {
     white-space: nowrap;
     cursor: pointer;
     user-select: none;
-    background: linear-gradient(
-            180deg,
-            rgba(202, 161, 74, 0.3),
-            rgba(107, 75, 22, 0.25)
-    );
-    border: 1px solid rgba(202, 161, 74, 0.45);
+    background: var(--active-background);
+    border: 1px solid var(--button-border);
     color: var(--c-white);
     padding: 10px 12px;
     border-radius: 8px;
@@ -1193,7 +1166,7 @@ button.btn {
 .runeFilterPanel {
     grid-column: 1 / -1;
     padding: 10px 12px;
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.02));
+    background: var(--bar-background);
     border: 1px solid rgba(255, 255, 255, 0.08);
     border-radius: 10px;
     box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
