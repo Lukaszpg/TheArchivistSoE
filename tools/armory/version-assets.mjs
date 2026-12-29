@@ -15,7 +15,7 @@ const version = '?v=' + digest.digest('hex').slice(0, 12)
 
 // ES module imports and CSS URLs do not inherit their parent's query string.
 const references = {
-  html: /(?:href|src)="\.\.?\/[^"]+\.(?:js|css)(?=")/g,
+  html: /(?:href|src)="\.\.?\/[^"]+\.(?:js|css|svg|png)(?=")/g,
   js: /\bfrom\s+['"]\.\/[^'"]+\.js(?=['"])/g,
   css: /url\(['"]?[\w./-]+\.(?:jpg|webp)(?=['"]?\))/g,
 }
