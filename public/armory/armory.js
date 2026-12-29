@@ -373,14 +373,12 @@ function shareDialog(hash) {
       <input id="url" aria-label="Build URL" readonly>
       <button id="copy" class="wide gold">Copy Link</button>
       <p role="status" id="copyStatus"></p>
-      ${canShorten ? `<button id="shorten" class="wide">Create Short Link</button>
-        <p id="storageNotice">Creating a short link stores this build on Cloudflare with no expiry. Copy the full link above to share without uploading.</p>` : ''}`,
+      ${canShorten ? '<button id="shorten" class="wide">Create Short Link</button>' : ''}`,
   )
   const input = $('#url')
   const copy = $('#copy')
   const status = $('#copyStatus')
   const shorten = $('#shorten')
-  const notice = $('#storageNotice')
   let short
   function display(url) {
     input.value = url
@@ -388,10 +386,7 @@ function shareDialog(hash) {
     const compact = url !== full
     copy.textContent = compact ? 'Copy Short Link' : 'Copy Link'
     status.textContent = ''
-    if (shorten && short) {
-      shorten.textContent = compact ? 'Show Full Link' : 'Show Short Link'
-      notice.textContent = 'This snapshot is stored on Cloudflare.'
-    }
+    if (shorten && short) shorten.textContent = compact ? 'Show Full Link' : 'Show Short Link'
   }
   display(full)
   input.onclick = () => input.select()

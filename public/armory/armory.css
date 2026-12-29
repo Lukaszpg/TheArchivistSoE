@@ -804,11 +804,6 @@ dialog p {
   cursor: progress;
   opacity: 0.7;
 }
-#storageNotice {
-  font-size: 14px;
-  color: var(--c-gray);
-  margin-bottom: 0;
-}
 #tip {
   position: fixed;
   pointer-events: none;
