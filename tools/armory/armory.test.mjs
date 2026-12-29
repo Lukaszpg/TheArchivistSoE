@@ -6,9 +6,9 @@ import { parseSave, encode, decode } from '../../public/armory/save.js'
 import { total, identity, equipment } from '../../public/armory/model.js'
 import { example } from '../../public/armory/example.js'
 
-// Build a small synthetic bitstream, with an carried magic jewel and a stash item.
+// Build a small synthetic bitstream, with a carried magic jewel and a stash item.
 // The production module never writes game saves.
-function fixture(width = 12) {
+function fixture(width = 12, soulstone = false) {
   const b = new Uint8Array(1200)
   let pos = 0
   function bits(n, size) {
@@ -39,7 +39,7 @@ function fixture(width = 12) {
   bits(18, 8)
   pos += 32 * 8
   bytes('JM')
-  bits(2, 16)
+  bits(soulstone ? 3 : 2, 16)
   for (const page of [1, 5]) {
     bytes('JM')
     bits(16, 32)
@@ -60,6 +60,16 @@ function fixture(width = 12) {
     bits(99, w)
     bits(130, width === 9 ? 8 : 10)
     bits(2 ** w - 1, w)
+    align()
+  }
+  if (soulstone) {
+    bytes('JM')
+    bits(0x200000, 32)
+    bits(105, 10)
+    bits(0, 15)
+    bits(1, 3)
+    bytes('mss ')
+    bits(2, 3) // simple item, these bits do not count socket children
     align()
   }
   bytes('JM')
@@ -120,3 +130,45 @@ for (const [index, path] of process.argv.slice(2).entries()) {
     assert.ok(a.items.flatMap((i) => [i, ...i.children]).every((i) => !i.partial))
   })
 }
+
+test('Simple Soulstone records do not consume subsequent items as socket children', async () => {
+  const a = parseSave(fixture(12, true))
+  assert.deepEqual(a.items.map((i) => i.code), ['jew', 'mss'])
+  assert.deepEqual(await decode(await encode(a)), a)
+})
+
+test('Existing links still open and re-share as compact snapshots', async () => {
+  const old = '#v1.eJylTlEKgzAUu0u-81FlY_iOMumHtBU7qhVbURHvPirsBCM_SUhCTkzd6CB4OwvChAR5EIOB5GV1RNq6-cet73tv1pAPSEUks8RQCjWRcpcT5ERVQ56vi5ijn4rVKv4JTfjsxrJ1wkRb7n7cBmKHKOK4L6cQ8y3HaEu0bRoq1kprwgw-2MVNkFZf-voC1GlC6g'
+  const a = await decode(old)
+  assert.equal(a.name, 'Zed')
+  assert.deepEqual(a.items[0].mods, [[99, 0, 20]])
+  const hash = await encode(a)
+  assert.match(hash, /^#v2\.[\w-]+$/)
+  assert.deepEqual(await decode(hash), a)
+  assert.deepEqual(await decode('#v2.eJxjjkpNYVFvUChiIAQYGZizUssZHBgYkxk0AIdVBHo'), a)
+  await assert.rejects(decode(hash.slice(0, -4)))
+  await assert.rejects(decode(old.replace('#v1.', '#v2.')))
+  await assert.rejects(decode(hash.replace('#v2.', '#v3.')))
+})
+
+test('Compact links preserve optional fields, signed rolls, all sockets and 32-bit values', async () => {
+  const a = structuredClone(example)
+  a.stats[13] = 4294967295
+  a.points[32] = 255
+  const child = {
+    code: 'jew', q: 6, slot: 0, x: 15, y: 15, pic: 0, children: [],
+    affix: [0, 65535], eth: false, partial: false,
+    mods: [[582, 4294967295, -2147483648], [0, 0, 4294967295]],
+  }
+  Object.assign(a.items[0], {
+    def: -300, sockets: 7, word: true, qty: 0,
+    children: Array.from({ length: 7 }, (_, x) => ({ ...child, x })),
+  })
+  a.items.push({ code: '?', slot: 0, x: 9, y: 7, partial: true, children: [], mods: [] })
+  assert.deepEqual(await decode(await encode(a)), a)
+})
+
+test('Full example URL leaves space for a Discord message', async () => {
+  const url = 'https://lukaszpg.github.io/TheArchivistSoE/armory/' + await encode(example)
+  assert.ok(url.length < 1200, 'Example link unexpectedly grew to ' + url.length)
+})

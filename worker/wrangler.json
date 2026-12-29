@@ -1,0 +1,14 @@
+{
+  "name": "soe-armory",
+  "main": "index.js",
+  "compatibility_date": "2026-03-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "send_metrics": false,
+  "d1_databases": [
+    { "binding": "DB", "database_name": "soe-armory-links" }
+  ],
+  "ratelimits": [
+    { "name": "CREATES", "namespace_id": "449014", "simple": { "limit": 12, "period": 60 } }
+  ]
+}
