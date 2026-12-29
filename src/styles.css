@@ -159,14 +159,6 @@ body {
     overflow: visible;
 }
 
-.highlightName {
-    font-size: 20px;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    color: var(--c-orange);
-}
-
 .uniqueName {
     font-size: 20px;
     overflow: hidden;
@@ -215,12 +207,6 @@ body {
 .tabsLeft {
     flex: 1 1 auto;
     min-width: 0;
-}
-
-.tabsRight {
-    flex: 0 0 auto;
-    display: flex;
-    align-items: center;
 }
 
 /* Tabs */
@@ -465,6 +451,11 @@ button.btn {
 
 .tipTitle,
 .tipUniqueTitle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    overflow-wrap: anywhere;
     text-align: center;
     font-size: 28px;
     letter-spacing: 0.6px;
@@ -479,6 +470,203 @@ button.btn {
 
 .tipUniqueTitle {
     color: var(--c-gold);
+}
+
+.setMembers {
+    list-style: none;
+    text-align: center;
+    font-size: 17px;
+    margin: 0 0 12px;
+    padding: 0;
+    overflow-wrap: anywhere;
+}
+
+.setMembers .d2link,
+.setMembers [aria-current] {
+    display: inline-block;
+    padding: 4px 8px;
+}
+
+.setMembers .d2link {
+    max-width: 100%;
+    border: 0;
+    background: none;
+    font: inherit;
+    text-transform: none;
+    letter-spacing: normal;
+    text-underline-offset: 3px;
+    cursor: pointer;
+}
+
+.setMembers [aria-current] {
+    color: var(--c-green);
+    background: rgba(108, 255, 108, 0.08);
+    border-radius: 4px;
+}
+
+.setBonuses .uniqueMod {
+    color: var(--c-green);
+    overflow-wrap: anywhere;
+}
+
+.setBonus + .setBonus {
+    margin-top: 12px;
+}
+
+.bonusCondition {
+    color: var(--c-gold);
+    font-size: 17px;
+    text-align: center;
+}
+
+.setName {
+    color: var(--c-green);
+}
+
+.rollHint {
+    color: var(--c-gray);
+    text-align: center;
+    margin: 8px 0;
+    font-size: 17px;
+}
+
+.modifierPool .uniqueHeader,
+.modifierPool strong {
+    color: var(--c-gold);
+}
+
+.modifierPool input {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    border: 1px solid var(--gold2);
+    border-radius: 6px;
+    background: var(--bg);
+    color: var(--text);
+    font: inherit;
+    padding: 8px 12px;
+}
+
+.poolOptions {
+    max-height: min(45vh, 480px);
+    overflow-y: auto;
+    margin: 8px 0 0;
+    padding: 0 0 0 2.4em;
+    text-align: left;
+    scrollbar-color: var(--gold2) transparent;
+    font-size: 18px;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+}
+
+.poolOptions li {
+    padding: 8px;
+    color: var(--c-blue);
+    white-space: pre-line;
+}
+
+.poolOptions li + li {
+    border-top: 1px solid rgba(202, 161, 74, 0.22);
+}
+
+.poolOptions li::marker {
+    color: var(--c-gold);
+    font-variant-numeric: tabular-nums;
+}
+
+.poolChanceHint {
+    margin: 0 0 10px;
+    color: var(--c-gray);
+    text-align: center;
+    font-size: 15px;
+}
+
+.poolOption {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: baseline;
+    gap: 12px;
+}
+
+.poolChance {
+    color: var(--c-gold);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.autoMagicControls,
+.autoMagicControls label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.autoMagicControls {
+    flex-wrap: wrap;
+    justify-content: space-between;
+    color: var(--c-gray);
+    font-size: 17px;
+    margin: 8px 0 12px;
+}
+
+.autoMagicControls select {
+    color: var(--c-gold);
+    background: var(--bg);
+    border: 1px solid var(--gold2);
+    border-radius: 5px;
+    padding: 4px 8px;
+    font: inherit;
+    cursor: pointer;
+}
+
+.rollMeta strong {
+    margin-left: auto;
+    font-variant-numeric: tabular-nums;
+}
+
+.autoMagicRolls .rollUnavailable {
+    background: transparent;
+    border-color: var(--muted);
+}
+
+.rollUnavailable .rollMeta,
+.rollUnavailable .uniqueMod {
+    color: var(--muted);
+}
+
+.autoMagicRolls {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.autoMagicRolls li {
+    padding: 6px 10px;
+    background: rgba(202, 161, 74, 0.06);
+    border-left: 2px solid var(--gold2);
+}
+
+.autoMagicRolls li + li {
+    margin-top: 5px;
+}
+
+.autoMagicRolls .uniqueMod {
+    color: var(--c-blue);
+    white-space: pre-line;
+}
+
+.rollMeta {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 4px 12px;
+    color: var(--c-gold);
+    font-size: 16px;
+}
+
+.rollMeta span + span {
+    color: var(--c-gray);
 }
 
 .uniqueMod {
@@ -962,20 +1150,46 @@ button.btn {
     border: 1px solid rgba(255, 255, 255, 0.08);
 }
 
-.corruptionsTable th:first-child,
-.corruptionsTable td:first-child {
-    width: 180px;
+.corruptionSummary {
+    flex-wrap: wrap;
+    gap: 6px 16px;
 }
 
-.corruptionsTable th:last-child,
-.corruptionsTable td:last-child {
-    width: 110px;
+.affixTable.corruptionsTable {
+    table-layout: fixed;
+}
+
+.corruptionsTable thead th {
+    background: #211c14;
+    color: var(--c-gold);
+    padding-block: 10px;
+}
+
+.corruptionsTable :is(th, td):not(:first-child) {
+    width: clamp(5rem, 18%, 11rem);
     text-align: right;
-    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
 }
 
-.corruptionChance {
-    color: var(--c-white);
+.corruptionsTable td:last-child {
+    color: var(--c-gold);
+}
+
+.corruptionsTable tbody tr:hover {
+    background: rgba(180, 130, 45, 0.1);
+}
+
+@media (max-width: 600px) {
+    .corruptionsTable :is(th, td) {
+        padding-inline: 4px;
+        overflow-wrap: anywhere;
+        font-size: 14px;
+    }
+
+    .corruptionsTable thead th {
+        font-size: 11px;
+        letter-spacing: 0.03em;
+    }
 }
 
 /* -------------------------------------------------------------------------- */
@@ -1759,10 +1973,6 @@ a.mdLink {
     font-size: 18px;
 }
 
-.uniqueSOEAsterisk {
-    color: orange;
-}
-
 /* -------------------------------------------------------------------------- */
 /* Mobile layout tweaks                                                       */
 /* -------------------------------------------------------------------------- */
@@ -2165,3 +2375,266 @@ a.mdLink {
 
 
 
+
+.bossToolbar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    font-size: 14px;
+    color: var(--muted);
+}
+
+.bossTable caption {
+    text-align: left;
+    font-size: 21px;
+    color: var(--c-gold);
+    padding: 22px 8px 10px;
+}
+
+.bossTable {
+    table-layout: fixed;
+    overflow-wrap: anywhere;
+}
+
+.bossTable th:not(:first-child), .bossTable td:not(:first-child) {
+    width: 23%;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+.bossReward {
+    background: none;
+    border: 0;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    color: var(--c-gold);
+    padding: 0;
+}
+
+.bossReward:hover, .bossReward:focus-visible {
+    text-decoration: underline;
+}
+
+.bossTable small, .bossMissing {
+    color: var(--muted);
+}
+
+.bossTable tbody tr:hover {
+    background: rgba(255,255,255,.045);
+}
+
+@media (max-width: 600px) {
+    .bossTable th, .bossTable td {
+        padding: 6px 3px;
+        font-size: 13px;
+        letter-spacing: 0;
+    }
+}
+
+/* Armory masthead */
+.siteHeader {
+    background: linear-gradient(180deg, #ffffff0f, #ffffff05);
+    border-bottom: 1px solid #ffffff17;
+    box-shadow: 0 6px 26px #000b;
+}
+
+.headerInner {
+    width: min(1232px, 95vw);
+    margin: auto;
+    min-height: 101px;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.siteHeader .scrollLogo {
+    width: 63px;
+    height: 75px;
+    flex: none;
+    filter: drop-shadow(0 1px 5px #000);
+}
+
+.siteHeader .brand {
+    color: var(--c-gold);
+    font-size: 14px;
+    letter-spacing: 1.55px;
+    line-height: 1.1;
+}
+
+.siteHeader h1 {
+    margin: 0;
+    font-weight: 400;
+    font-size: 37px;
+    letter-spacing: 1.8px;
+    color: var(--c-white);
+    text-shadow: 0 2px 6px #000;
+}
+
+.armoryLink {
+    color: var(--c-gray);
+    font-size: 15px;
+    margin-left: 12px;
+    padding: 8px 0 8px 26px;
+    border-left: 1px solid #ffffff24;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.siteHeader svg {
+    fill: none;
+    stroke: currentColor;
+    vertical-align: middle;
+}
+
+.armoryLink svg {
+    width: 13px;
+    height: 13px;
+    stroke-width: 1.6;
+}
+
+.modeActions {
+    display: flex;
+    margin-left: auto;
+    gap: 14px;
+}
+
+.modeActions button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 44px;
+    padding: 0 20px;
+    font: inherit;
+    letter-spacing: inherit;
+    cursor: pointer;
+    border: 1px solid #ffffff24;
+    border-radius: 8px;
+    color: #ffffffd9;
+    background: #00000059;
+}
+
+.modeActions svg {
+    width: 19px;
+    height: 19px;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    margin-right: 10px;
+}
+
+.modeActions button[aria-pressed="true"] {
+    color: var(--c-white);
+    background: linear-gradient(180deg, #caa14a4d, #6b4b1640);
+    border-color: #caa14a73;
+}
+
+.modeActions button:hover, .armoryLink:hover {
+    color: var(--c-white);
+    border-color: var(--c-orange);
+}
+
+.siteHeader :focus-visible {
+    outline: 2px solid var(--c-orange);
+    outline-offset: 2px;
+}
+
+@media (min-width: 981px) {
+    .siteHeader + .wrap {
+        margin-top: 12px;
+        width: min(calc(1232px + 2 * var(--app-pad)), calc(95vw + 2 * var(--app-pad)));
+    }
+}
+
+@media (max-width: 980px) {
+    .headerInner { min-height: 84px; gap: 10px; }
+    .siteHeader h1 { font-size: 28px; }
+    .siteHeader .scrollLogo { width: 46px; height: 58px; }
+    .modeActions { gap: 6px; }
+    .modeActions button { padding: 0 12px; font-size: 14px; }
+    .armoryLink { margin-left: 0; padding-left: 12px; }
+}
+
+@media (max-width: 800px) {
+    .headerInner { flex-wrap: wrap; gap: 6px; padding: 9px 0; }
+    .siteHeader .brand { font-size: 10px; letter-spacing: .3px; }
+    .siteHeader h1 { font-size: clamp(17px, 5vw, 25px); letter-spacing: 1px; }
+    .siteHeader .scrollLogo { width: 39px; height: 58px; }
+    .armoryLink { margin-left: auto; font-size: 13px; padding-left: 8px; }
+    .modeActions { width: 100%; }
+    .modeActions button { height: 36px; flex: 1; font-size: 13px; padding: 0 6px; }
+    .modeActions svg { width: 16px; height: 16px; margin-right: 6px; }
+}
+
+.bossReward, .bossMaterial {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    max-width: 100%;
+}
+
+.bossTable .icon {
+    width: 23px;
+    height: 23px;
+    flex: none;
+    object-fit: contain;
+}
+
+.bossTable td {
+    vertical-align: middle;
+}
+
+@media (max-width: 600px) {
+    .bossReward, .bossMaterial { gap: 5px; }
+    .bossTable .icon { width: 18px; height: 18px; }
+}
+
+.uniqueVariant {
+    color: var(--c-gold);
+    font-size: 15px;
+    margin-top: 2px;
+    white-space: normal;
+}
+
+.tipUniqueTitle + .uniqueVariant {
+    text-align: center;
+    font-size: 18px;
+    margin: -4px 0 8px;
+}
+
+a.tab, a.moreTabItem, a.row, a.bossReward {
+    text-decoration: none;
+}
+
+a.moreTabItem, a.row {
+    color: inherit;
+}
+
+a.moreTabItem {
+    display: block;
+}
+
+.copyItemLink {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 32px;
+    height: 32px;
+    padding: 6px;
+    color: var(--c-gold);
+    background: transparent;
+    border: 0;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.copyItemLink svg {
+    width: 100%;
+    height: 100%;
+}
+
+.copyItemLink:hover, .copyItemLink:focus-visible {
+    color: var(--c-white);
+    background: rgba(202, 161, 74, .15);
+}

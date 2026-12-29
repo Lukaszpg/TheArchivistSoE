@@ -1,5 +1,7 @@
 import React, {useEffect, useMemo, useState} from "react";
 
+import {followLink, itemRoutes, pageUrl, selectedIndex, useNavigation} from "./navigation";
+import ascendancyGuide from "./ascendancyGuide.json";
 import SwordIcon from "./icons/sword.svg";
 import StaffIcon from "./icons/staff.svg";
 import BowIcon from "./icons/bow.svg";
@@ -34,10 +36,13 @@ import OrnateCharmIcon from "./icons/cm4.svg";
 import RuneIcon from "./icons/rune.svg";
 import SacredIcon from "./icons/sacred.svg";
 import FateCardIcon from "./icons/fatecard.svg";
+import ShardIcon from "./icons/shard.svg";
+import QuestionIcon from "./icons/question.svg";
 
 const APP_VERSION = import.meta.env.VITE_APP_VERSION;
-const GAME_VERSION = "13.0.2";
-const LATEST_RELEASE = "https://github.com/Lukaszpg/PD2-Sanctuary-of-Exile/releases/tag/v13.0.2";
+const SHOW_COCT = false;
+const GAME_VERSION = "14.0.1";
+const LATEST_RELEASE = "https://github.com/Lukaszpg/PD2-Sanctuary-of-Exile/releases/tag/v14.0.1";
 
 const HIDDEN_MODIFIERS = [
     "One Ring to bring them all and in the darkness bind them",
@@ -47,6 +52,8 @@ const TABS = {
     weapons: "Weapons",
     armors: "Armors",
     uniques: "Uniques",
+    sets: "Set Items",
+    bossdrops: "Boss Drops",
     runewords: "Runewords",
     affixes: "Affixes",
     sacreds: "Sacreds",
@@ -135,6 +142,10 @@ const JEWELRY_ICON_MAP = {
     t55: MapIcon,
     t56: MapIcon,
     mjw: MythicJewelIcon,
+    mywp: MythicJewelIcon,
+    mywd: MythicJewelIcon,
+    mywn: MythicJewelIcon,
+    mywz: MythicJewelIcon,
     cm4: OrnateCharmIcon,
     cm2: OrnateCharmIcon,
     cm3: OrnateCharmIcon,
@@ -313,11 +324,10 @@ function repeatIngredient(name, qtyRaw) {
     return Array.from({length: qty}, () => nameStr);
 }
 
-function isHighlightedItem(u) {
-    return u?.highlight === true;
-}
-
-function isUberUnique(u) {
+function matchesDropSource(u, source) {
+    if (!source) return true;
+    if (source !== "all") return u.bossDrops?.some(d => d.version === source || d.boss === source);
+    if (u.bossDrops?.length) return true;
     const src = u?.dropSource;
     return src !== null && src !== undefined && String(src).trim() !== "";
 }
@@ -337,7 +347,7 @@ function getItemIconUrl(tab, item) {
         return key ? ARMOR_ICON_MAP[key] : null;
     }
 
-    if (tab === "uniques") {
+    if (tab === "uniques" || tab === "sets") {
         return getUniqueBaseIconUrl(item);
     }
 
@@ -357,11 +367,14 @@ function getItemIconUrl(tab, item) {
 }
 
 function getUniqueBaseIconUrl(u) {
-    if (u?.jeweleryBase?.code) {
-        const code = String(u.jeweleryBase.code).toLowerCase();
-        if (JEWELRY_ICON_MAP[code]) {
-            return JEWELRY_ICON_MAP[code];
-        }
+    if (u?.jeweleryBase) {
+        const {code, type} = u.jeweleryBase;
+        const icon = JEWELRY_ICON_MAP[n(code).toLowerCase()];
+        if (icon) return icon;
+
+        const group = jewelryGroup(type);
+        if (group === "Ring") return RingIcon;
+        if (group === "Amulet") return AmuletIcon;
     }
 
     if (u?.armorBase) {
@@ -667,8 +680,24 @@ function Tip({text, children}) {
 function buildSearchTextForItem(tab, it) {
     const name = (n(it?.displayName) || n(it?.runewordName) || n(it?.name)).toLowerCase();
 
-    if (tab === "uniques" || tab === "runewords") {
-        const props = Array.isArray(it?.displayProperties) ? it.displayProperties : [];
+    if (["weapons", "armors", "uniques", "sets", "runewords"].includes(tab)) {
+        const props = [...(it.displayProperties || [])];
+        if (tab === "uniques") props.push(UNIQUE_VARIANT_LABELS[it.index]);
+        if (tab === "sets") {
+            for (const bonus of [...(it.itemBonuses || []), ...(it.partialSetBonuses || []), it.fullSetBonus]) {
+                if (bonus) props.push(bonus.requiredItem, ...bonus.displayProperties);
+            }
+        }
+        if (tab !== "runewords") {
+            props.push(it.set, uniqueBase(it)?.displayName);
+            for (const drop of it.bossDrops || []) props.push(drop.boss, drop.version, drop.item);
+            for (const pool of it.modifierPools || []) {
+                props.push("random modifiers", pool.name, ...pool.modifiers.flatMap(mod => mod.displayProperties));
+            }
+            for (const roll of it.autoMagic || []) {
+                props.push("auto-magic", roll.name, ...autoMagicLines(roll));
+            }
+        }
         const propsText = props
             .filter((x) => x != null)
             .map((x) => String(x).toLowerCase())
@@ -684,7 +713,7 @@ function buildSearchTextForItem(tab, it) {
     }
 
     if (tab === "corruptions") {
-        const name = n(it?.displayName);
+        const name = [it.displayName, it.itemTier, it.firstInput].join(" ");
 
         const props = Array.isArray(it?.corruptionProperties)
             ? it.corruptionProperties.join(" ")
@@ -778,7 +807,17 @@ function uniqueBase(u) {
     return u?.weaponBase ?? u?.armorBase ?? u?.jeweleryBase ?? null;
 }
 
+function jewelryGroup(type) {
+    const code = n(type).toLowerCase();
+    if (code === "ring" || code === "rins") return "Ring";
+    if (code === "amul" || code === "amus") return "Amulet";
+    return "";
+}
+
 function uniqueBaseTypeLabel(u) {
+    const group = jewelryGroup(u?.jeweleryBase?.type);
+    if (group) return group;
+
     const base = uniqueBase(u);
     return n(base?.itemType?.itemType) || n(base?.displayName) || n(base?.type);
 }
@@ -816,7 +855,7 @@ function useJson(fileName, damnationMode) {
         let cancelled = false;
 
         const url =
-            damnationMode && fileName === "Uniques.json"
+            damnationMode && ["Uniques.json", "BossDrops.json"].includes(fileName)
                 ? `${import.meta.env.BASE_URL}data/damnation/${fileName}`
                 : `${import.meta.env.BASE_URL}data/${fileName}`;
 
@@ -1003,14 +1042,13 @@ function FiltersBar({
                         tiers,
                         showSockets,
                         showUber,
+                        bossOptions = [],
                         showHellforged,
                         typePlaceholder,
                         searchInputRef,
                         showType = true,
                         showTier = true,
-                        showHighlight = false,
-                        highlightOnly,
-                        setHighlightOnly,
+                        tierPlaceholder = "All tiers",
                         showAffixType = false,
                         affixTypeValue = "",
                         setAffixTypeValue = () => {
@@ -1035,7 +1073,7 @@ function FiltersBar({
         value: s, label: s,
     })),];
 
-    const tierOptions = [{value: "", label: "All tiers"}, ...tiers.map((t) => ({value: t, label: t})),];
+    const tierOptions = [{value: "", label: tierPlaceholder}, ...tiers.map((t) => ({value: t, label: t})),];
 
     const affixTypeOptions = [{value: "", label: "All affix types"}, {
         value: "Prefix",
@@ -1084,7 +1122,7 @@ function FiltersBar({
                 value={tierValue}
                 onChange={setTierValue}
                 options={tierOptions}
-                placeholder="All tiers"
+                placeholder={tierPlaceholder}
                 style={{maxWidth: 180}}
             />)}
 
@@ -1098,17 +1136,13 @@ function FiltersBar({
             />)}
 
             {/* Uber boss toggle (unchanged) */}
-            {showUber && (<label className="toggleWrap">
-                <span className="toggleLabel">Uber boss unique</span>
-                <div className="toggle">
-                    <input
-                        type="checkbox"
-                        checked={!!uberValue}
-                        onChange={(e) => setUberValue(e.target.checked ? "yes" : "")}
-                    />
-                    <span className="toggleSlider"/>
-                </div>
-            </label>)}
+            {showUber && <SearchableSelect value={uberValue} onChange={setUberValue}
+                options={[
+                    {value: "", label: "All sources"},
+                    {value: "all", label: "All boss drops"},
+                    ...Array.from(new Set(bossOptions.map(d => d.version)), value => ({value, label: value})),
+                    ...Array.from(new Set(bossOptions.map(d => d.boss)), value => ({value, label: value}))
+                ]}/>}
 
             {showHellforged && (<label className="toggleWrap">
                 <span className="toggleLabel">Hellforged</span>
@@ -1122,18 +1156,6 @@ function FiltersBar({
                 </div>
             </label>)}
 
-            {/* Highlight toggle (unchanged) */}
-            {showHighlight && (<label className="toggleWrap">
-                <span className="toggleLabel">SoE exclusive</span>
-                <div className="toggle">
-                    <input
-                        type="checkbox"
-                        checked={!!highlightOnly}
-                        onChange={(e) => setHighlightOnly(e.target.checked)}
-                    />
-                    <span className="toggleSlider"/>
-                </div>
-            </label>)}
         </div>
     </div>);
 }
@@ -1171,13 +1193,43 @@ function renderTabTitle(tab) {
     return value;
 }
 
-function ListPanel({title, countLabel, items, activeIndex, setActiveIndex, subLabel, tinyLabel, tab}) {
+function CopyItemLink({url}) {
+    const [copied, setCopied] = useState("");
+    useEffect(() => {
+        if (!copied) return;
+        const timer = setTimeout(() => setCopied(""), 1800);
+        return () => clearTimeout(timer);
+    }, [copied]);
+
+    async function copy() {
+        const link = new URL(url, window.location.href).href;
+        try {
+            await navigator.clipboard.writeText(link);
+            setCopied(url);
+        } catch {
+            window.prompt("Copy item link", link);
+        }
+    }
+
+    const done = copied === url;
+    const label = done ? "Link copied" : "Copy item link";
+    return <button type="button" className="copyItemLink" onClick={copy}
+                   aria-label={label} title={label} aria-live="polite">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
+             strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            {done ? <path d="m4 12 5 5L20 6"/> :
+                <path d="M10 14a5 5 0 0 0 7 0l4-4a5 5 0 0 0-7-7l-2 2M14 10a5 5 0 0 0-7 0l-4 4a5 5 0 0 0 7 7l2-2"/>}
+        </svg>
+    </button>;
+}
+
+function ListPanel({title, countLabel, items, activeIndex, selectItem, itemUrl, subLabel, tinyLabel, tab}) {
 
     const activeRowRef = React.useRef(null);
 
     React.useEffect(() => {
         activeRowRef.current?.scrollIntoView({block: "nearest"});
-    }, [activeIndex]);
+    }, [activeIndex, tab, items.length]);
 
     return (<div className="listPanel">
         <div className="listHeader">
@@ -1185,30 +1237,32 @@ function ListPanel({title, countLabel, items, activeIndex, setActiveIndex, subLa
             <div className="count">{countLabel}</div>
         </div>
 
-        <div className="list" role="list">
+        <div className="list">
+            {activeIndex < 0 && <div className="emptyState">Linked item unavailable in this list.</div>}
             {items.length === 0 ? (
                 <div className="emptyState">No items match your filters.</div>) : (items.map((it, i) => {
                 const iconUrl = getItemIconUrl(tab, it);
 
-                return (<div
+                return (<a
                     key={`${i}::${n(it?.code)}::${n(it?.displayName) || n(it?.name)}`}
                     ref={i === activeIndex ? activeRowRef : null}
                     className={"row" + (i === activeIndex ? " active" : "")}
-                    onClick={() => setActiveIndex(i)}
-                    role="listitem"
+                    href={itemUrl(it)}
+                    aria-current={i === activeIndex ? "true" : undefined}
+                    onClick={event => followLink(event, () => selectItem(it))}
                 >
                     <div className="ico">
                         {iconUrl ? (<img src={iconUrl} className="icon" alt=""/>) : null}
                     </div>
                     <div className="meta">
-                        <div className={tab === "uniques" ? "uniqueName" : "name"}>
-                            {n(it?.displayName) || n(it?.name) || "Unknown"} {isHighlightedItem(it) && (tab === "uniques" || tab === "armors" || tab === "weapons" || tab === "runewords") ?
-                            <span className="uniqueSOEAsterisk">*</span> : null}
+                        <div className={tab === "uniques" ? "uniqueName" : tab === "sets" ? "setName" : "name"}>
+                            {n(it?.displayName) || n(it?.name) || "Unknown"}
                         </div>
+                        {tab === "uniques" && <UniqueVariant item={it}/>}
                         <div className="sub">{subLabel(it)}</div>
                         <div className="tiny">{tinyLabel(it)}</div>
                     </div>
-                </div>);
+                </a>);
             }))}
         </div>
     </div>);
@@ -1221,7 +1275,7 @@ function TooltipShell({children}) {
     </div>);
 }
 
-function TierLinks({entries, onGo}) {
+function TierLinks({entries, tierLink}) {
     const usable = entries.filter((e) => has(e.name) && has(e.code));
     if (!usable.length) return null;
 
@@ -1231,11 +1285,7 @@ function TierLinks({entries, onGo}) {
             <span>
             <a
                 className="d2link"
-                href="#"
-                onClick={(ev) => {
-                    ev.preventDefault();
-                    onGo(e.code);
-                }}
+                {...tierLink(e.code)}
             >
               {e.name}
             </a>
@@ -1244,7 +1294,108 @@ function TierLinks({entries, onGo}) {
     </>);
 }
 
-function UniquesPanel({uniques, onGoUnique}) {
+function bossChance(chance) {
+    if (chance == null) return <span className="bossMissing" aria-label="Unavailable">&mdash;</span>;
+    if (chance > 0 && chance < 0.005) return "<0.01%";
+    return Number(chance.toFixed(2)) + "%";
+}
+
+const UNIQUE_VARIANT_LABELS = {
+    "Screams Single Off": "Offensive Variant",
+    "Screams Single Def": "Defensive Variant",
+    "Screams Double": "Offensive and Defensive Variant",
+};
+
+function UniqueVariant({item}) {
+    const label = UNIQUE_VARIANT_LABELS[item.index];
+    return label ? <div className="uniqueVariant">{label}</div> : null;
+}
+
+function BossDropsPanel({dataset, uniques, cards, rewardLink, selected, setSelected}) {
+    if (dataset.loading) return <div className="affixPanel">Loading boss drops...</div>;
+    if (dataset.error) return <div className="affixPanel">{dataset.error.message}</div>;
+
+    const bosses = new Map();
+    const uniqueByIndex = new Map(uniques.map(u => [u.index, u]));
+    const cardCodes = new Set(cards.map(c => c.code));
+    for (const drop of dataset.data) {
+        if (!bosses.has(drop.boss)) bosses.set(drop.boss, new Map());
+        const rewards = bosses.get(drop.boss);
+        const key = drop.secretId ?? drop.item;
+        if (!rewards.has(key)) rewards.set(key, {...drop, rates: {}});
+        rewards.get(key).rates[drop.version] = drop.chance;
+    }
+
+    return <div className="affixPanel bossPanel">
+        <div className="bossToolbar">
+            <SearchableSelect value={selected} onChange={setSelected} style={{maxWidth: 260}}
+                options={[{value: "", label: "All bosses"}, ...Array.from(bosses.keys(), value => ({value, label: value}))]}/>
+            <span>Secret Items shows the number of distinct rewards available per difficulty. A dash means unavailable.</span>
+        </div>
+        {Array.from(bosses, ([boss, rewards]) => {
+            if (selected && selected !== boss) return null;
+            const allRows = Array.from(rewards.values());
+            const versions = allRows.every(row => row.version === "Event") ? ["Event"] : ["Normal", "Uber Pinnacle"];
+            const rows = allRows.filter(row => row.secretId == null);
+            const secrets = allRows.filter(row => row.secretId != null);
+            return <table key={boss} className="affixTable bossTable">
+                <caption>{boss}</caption>
+                <thead><tr><th>Reward</th>{versions.map(v => <th key={v}>{v}</th>)}</tr></thead>
+                <tbody>{rows.map(({item, displayName, rates}) => {
+                    const unique = uniqueByIndex.get(item);
+                    const target = unique ? "uniques" : cardCodes.has(item) ? "fatecards" : null;
+                    const icon = target ? getItemIconUrl(target, unique) : item === "cwss" ? ShardIcon : null;
+                    const variant = rows.some(r => r.item !== item && r.displayName === displayName);
+                    const qualifier = UNIQUE_VARIANT_LABELS[item] ??
+                        (item.startsWith(displayName + " ") ? item.slice(displayName.length + 1) : item);
+                    const label = <>
+                        {icon && <img className="icon" src={icon} alt=""/>}
+                        <span>{displayName}{variant && <small> ({qualifier})</small>}
+                            {target === "fatecards" && <small> Fate Card</small>}
+                        </span>
+                    </>;
+                    return <tr key={item}>
+                        <td>{target
+                            ? <a className="bossReward" {...rewardLink(target, item)}>{label}</a>
+                            : <span className="bossMaterial">{label}</span>}
+                        </td>
+                        {versions.map(v => <td key={v}>{bossChance(rates[v])}</td>)}
+                    </tr>;
+                })}
+                {secrets.length > 0 && <tr>
+                    <td>
+                        <span className="bossMaterial">
+                            <img className="icon" src={QuestionIcon} alt=""/>
+                            Secret Items
+                        </span>
+                    </td>
+                    {versions.map(v => <td key={v}>
+                        {secrets.filter(row => Object.hasOwn(row.rates, v)).length || bossChance(null)}
+                    </td>)}
+                </tr>}
+                </tbody>
+            </table>;
+        })}
+    </div>;
+}
+
+function SetItemsPanel({items, setItemLink}) {
+    if (!items.length) return null;
+
+    return (<>
+        <div className="hr"/>
+        <div className="uniqueHeader">Set Items</div>
+        {items.map(piece => (
+            <div className="line goToLink" key={piece.index}>
+                <a className="d2link" title={piece.set} {...setItemLink(piece)}>
+                    {piece.index}
+                </a>
+            </div>
+        ))}
+    </>);
+}
+
+function UniquesPanel({uniques, uniqueLink}) {
     const list = Array.isArray(uniques) ? uniques : [];
     if (!list.length) return null;
 
@@ -1260,11 +1411,7 @@ function UniquesPanel({uniques, onGoUnique}) {
             return (<div key={`${idx}::${name}::${code}`} className="line goToLink">
                 {code ? (<a
                     className="d2link"
-                    href="#"
-                    onClick={(ev) => {
-                        ev.preventDefault();
-                        onGoUnique(code);
-                    }}
+                    {...uniqueLink(code, name)}
                     title={`Go to unique: ${code}`}
                 >
                     {name}
@@ -1274,7 +1421,7 @@ function UniquesPanel({uniques, onGoUnique}) {
     </>);
 }
 
-function SacredTooltip({s, onLink}) {
+function SacredTooltip({copyLink, s, onLink}) {
     if (!s) return <div className="emptyState">Select an item.</div>;
 
     const title = n(s?.displayName) || "Sacred";
@@ -1286,7 +1433,7 @@ function SacredTooltip({s, onLink}) {
     const typeKeys = Object.keys(map);
 
     return (<>
-        <div className="tipTitle">{title}</div>
+        <div className="tipTitle"><span>{title}</span>{copyLink}</div>
 
         {types.length ? (<div className="tipSubtitle">
             <span className="dim"></span>
@@ -1416,7 +1563,7 @@ function CurseEffectCalculator() {
     </div>);
 }
 
-function DropCalculatorPanel({request, clearRequest, damnationMode}) {
+function DropCalculatorPanel({initialQuery, damnationMode, visibleUniques}) {
     const [dropMode, setDropMode] = React.useState("unique");
     const [query, setQuery] = React.useState("");
     const [rows, setRows] = React.useState([]);
@@ -1428,15 +1575,10 @@ function DropCalculatorPanel({request, clearRequest, damnationMode}) {
     const [mf, setMf] = React.useState("");
 
     useEffect(() => {
-        if (!request) return;
-
         setDropMode("unique");
-        setDifficulty("H");
-        setQuery(request.item);
-
-        clearRequest?.();
-
-    }, [request]);
+        setDifficulty(initialQuery ? "H" : "");
+        setQuery(initialQuery);
+    }, [initialQuery]);
 
     React.useEffect(() => {
         const id = window.setTimeout(() => {
@@ -1444,7 +1586,7 @@ function DropCalculatorPanel({request, clearRequest, damnationMode}) {
         }, 300);
 
         return () => window.clearTimeout(id);
-    }, [dropMode, query, difficulty, players, mf, damnationMode]);
+    }, [dropMode, query, difficulty, players, mf, damnationMode, visibleUniques]);
 
     const n = (v) => (v === null || v === undefined ? "" : String(v).trim());
     const num = (v) => {
@@ -2039,9 +2181,13 @@ function DropCalculatorPanel({request, clearRequest, damnationMode}) {
             let targetCode = "";
 
             if (dropMode === "unique") {
+                // Older calculator tables lack the secret flag. Only target published uniques,
+                // but keep all rows in the occurrence calculation.
+                const published = new Set(visibleUniques.map(u => u.index));
+                const candidates = uniqueItems.filter(u => n(u.secret) !== "1" && published.has(u.index));
                 targetItem =
-                    uniqueItems.find((u) => n(u.index).toLowerCase() === q) ||
-                    uniqueItems.find((u) => n(u.index).toLowerCase().includes(q));
+                    candidates.find((u) => n(u.index).toLowerCase() === q) ||
+                    candidates.find((u) => n(u.index).toLowerCase().includes(q));
 
                 if (!targetItem) throw new Error(`Unique item not found: ${query}`);
 
@@ -2582,10 +2728,20 @@ function HelpPanel() {
         <div className="helpBody">
             <p><b>Navigation</b></p>
             <ul>
-                <li><b>← / →</b> switch tabs</li>
-                <li><b>↑ / ↓</b> move selection in the item list</li>
-                <li><b>Ctrl/Cmd + F</b> hotkey - focus search</li>
-                <li><b>Esc</b> unfocus search (when focused on it)</li>
+                <li>Use the <b>Back</b> and <b>Forward</b> buttons in your browser to return to tabs and items
+                    you viewed earlier. This also restores your search and item filters.</li>
+                <li>To open a tab or an item in a new browser tab, hold <b>Ctrl</b> (<b>Cmd</b> on Mac)
+                    and click the tab or item in the list.</li>
+                <li>Use <b>&uarr; / &darr;</b> to move between items in the list.</li>
+                <li>Press <b>Ctrl + F</b> to search the item list and <b>Esc</b> to leave the search field.</li>
+            </ul>
+
+            <p><b>How to link to a specific item</b></p>
+            <ul>
+                <li>Select the item and click the link icon to the right of its name in the tooltip.
+                    A checkmark means the link was copied.</li>
+                <li>Paste the link wherever you want to share it. It opens the same item variant in the same
+                    game mode (Standard or Damnation) without your search or filters.</li>
             </ul>
 
             <p><b>Search</b></p>
@@ -2604,18 +2760,17 @@ function HelpPanel() {
                 </li>
                 <li>Click the version on the right side of the footer to see <code>The Archivist</code> changelog
                 </li>
-                <li>Orange asterisk next to a name of the unique item means it was added in Sanctuary of Exile</li>
             </ul>
         </div>
     </div>);
 }
 
-function FateCardTooltip({card}) {
+function FateCardTooltip({copyLink, card}) {
     if (!card) return <div className="emptyState">Select a fate card.</div>;
 
     return (
         <>
-            <div className="tipTitle">{n(card.name)}</div>
+            <div className="tipTitle"><span>{n(card.name)}</span>{copyLink}</div>
 
             <div className="hr"/>
 
@@ -2647,7 +2802,7 @@ function FateCardTooltip({card}) {
     );
 }
 
-function WeaponTooltip({w, onGoCode, onGoUnique}) {
+function WeaponTooltip({copyLink, w, tierLink, uniqueLink, onLink}) {
     if (!w) return <div className="emptyState">Select an item.</div>;
     const title = n(w?.displayName) || n(w?.name) || "Unknown Item";
     const hasRequirements = (has(w?.requiredStrength) || has(w?.requiredDexterity) || has(w?.requiredLevel) && w?.requiredLevel != 0 && w?.requiredDexterity != 0 && w?.requiredStrength != 0);
@@ -2661,7 +2816,7 @@ function WeaponTooltip({w, onGoCode, onGoUnique}) {
     },];
 
     return (<>
-        <div className="tipTitle">{title}</div>
+        <div className="tipTitle"><span>{title}</span>{copyLink}</div>
         <div className="tipSubtitle">{weaponTypeLabel(w)}</div>
         <div className="hr"/>
 
@@ -2688,12 +2843,13 @@ function WeaponTooltip({w, onGoCode, onGoUnique}) {
         {has(w?.itemTier) && lineKV("Item Tier:", n(w?.itemTier), "")}
         {has(w?.level) && lineKV("Quality Level:", n(w?.level), "", TOOLTIPS_TEXT_MAP["qualityLevel"])}
         {lineKV("Code:", n(w?.code), "", TOOLTIPS_TEXT_MAP["code"])}
-        <TierLinks entries={tierEntries} onGo={onGoCode}/>
-        <UniquesPanel uniques={w?.uniques} onGoUnique={onGoUnique}/>
+        <TierLinks entries={tierEntries} tierLink={tierLink}/>
+        <AutoMagicSection title="Base auto-magic" rolls={w.autoMagic} onLink={onLink}/>
+        <UniquesPanel uniques={w?.uniques} uniqueLink={uniqueLink}/>
     </>);
 }
 
-function ArmorTooltip({a, onGoCode, onGoUnique}) {
+function ArmorTooltip({copyLink, a, tierLink, uniqueLink, onLink}) {
     if (!a) return <div className="emptyState">Select an item.</div>;
     const title = n(a?.displayName) || n(a?.name) || "Unknown Item";
     const def = armorDefenseLine(a);
@@ -2708,7 +2864,7 @@ function ArmorTooltip({a, onGoCode, onGoUnique}) {
     },];
 
     return (<>
-        <div className="tipTitle">{title}</div>
+        <div className="tipTitle"><span>{title}</span>{copyLink}</div>
         <div className="tipSubtitle">{armorTypeLabel(a)}</div>
         <div className="hr"/>
 
@@ -2729,12 +2885,13 @@ function ArmorTooltip({a, onGoCode, onGoUnique}) {
         {has(a?.itemTier) && lineKV("Item Tier:", n(a?.itemTier), "dim")}
         {has(a?.level) && lineKV("Quality Level:", n(a?.level), "", TOOLTIPS_TEXT_MAP["qualityLevel"])}
         {lineKV("Code:", n(a?.code), "dim", TOOLTIPS_TEXT_MAP["code"])}
-        <TierLinks label="Tiers:" entries={tierEntries} onGo={onGoCode}/>
-        <UniquesPanel uniques={a?.uniques} onGoUnique={onGoUnique}/>
+        <TierLinks label="Tiers:" entries={tierEntries} tierLink={tierLink}/>
+        <AutoMagicSection title="Base auto-magic" rolls={a.autoMagic} onLink={onLink}/>
+        <UniquesPanel uniques={a?.uniques} uniqueLink={uniqueLink}/>
     </>);
 }
 
-function RunewordTooltip({rw, onGoSacred, onLink}) {
+function RunewordTooltip({copyLink, rw, sacredLink, onLink}) {
     if (!rw) return <div className="emptyState">Select an item.</div>;
 
     const title = n(rw?.displayName) || n(rw?.runewordName) || "Runeword";
@@ -2748,7 +2905,7 @@ function RunewordTooltip({rw, onGoSacred, onLink}) {
     const rwSacreds = Array.isArray(rw?.sacreds) ? rw.sacreds : [];
 
     return (<>
-        <div className="tipTitle">{title}</div>
+        <div className="tipTitle"><span>{title}</span>{copyLink}</div>
         {types.length ? (<div className="tipSubtitle">{types.join(" / ")}</div>) : null}
 
         <div className="hr"/>
@@ -2792,13 +2949,9 @@ function RunewordTooltip({rw, onGoSacred, onLink}) {
                 if (!name) return null;
 
                 return (<div key={`${idx}::${name}`} className="line goToLink">
-                    {onGoSacred ? (<a
-                        href="#"
+                    {sacredLink ? (<a
                         className="d2link"
-                        onClick={(ev) => {
-                            ev.preventDefault();
-                            onGoSacred(name, Array.isArray(s?.itemTypes) ? s.itemTypes : []);
-                        }}
+                        {...sacredLink(name, s.itemTypes)}
                         title={`Go to sacred: ${name}`}
                     >
                         {name} {typesText ? `(${typesText})` : ""}
@@ -2821,82 +2974,71 @@ function useIsMobile(maxWidth = 980) {
     return isMobile;
 }
 
+const corruptionTypes = {
+    jew: "Jewel", mywn: "Mythical Nephrite", mywp: "Mythical Pyrope",
+    mywd: "Mythical Onyx", mywz: "Mythical Zircon",
+};
+const corruptionQualities = {mag: "Magic", rar: "Rare", crf: "Crafted", set: "Set", uni: "Unique"};
+
+function prepareCorruption(item) {
+    const [type, quality] = (item.firstInput || "").split(",");
+    return {
+        ...item,
+        displayName: corruptionTypes[type] || item.displayName,
+        itemTier: corruptionQualities[quality] || quality || "",
+    };
+}
+
+function corruptionPercent(value) {
+    return Number.isFinite(value) ? `${value}%` : "—";
+}
+
 function CorruptionsTable({items}) {
-    const PAGE_SIZE = 50;
-    const [page, setPage] = React.useState(1);
-
-    React.useEffect(() => {
-        setPage(1);
+    const groups = useMemo(() => {
+        const byInput = new Map();
+        for (const item of items) {
+            const key = item.firstInput || item.displayName;
+            if (!byInput.has(key)) byInput.set(key, []);
+            byInput.get(key).push(item);
+        }
+        // Keep CubeMain quality order within each item type.
+        return [...byInput.values()].sort((a, b) => a[0].displayName.localeCompare(b[0].displayName));
     }, [items]);
-
-    const totalPages = Math.max(1, Math.ceil(items.length / PAGE_SIZE));
-    const safePage = Math.min(page, totalPages);
-
-    const pageItems = React.useMemo(() => {
-        const start = (safePage - 1) * PAGE_SIZE;
-        return items.slice(start, start + PAGE_SIZE);
-    }, [items, safePage]);
 
     return (
         <div className="affixTableWrapper">
-            <div className="affixPager">
-                <div>
-                    <div className="helpTitle">Corruptions</div>
-                    <div>
-                        Showing {(safePage - 1) * PAGE_SIZE + 1}-{Math.min(safePage * PAGE_SIZE, items.length)} of {items.length}
-                    </div>
-                </div>
-
-                <div className="affixPagerRight">
-                    <button
-                        type="button"
-                        className="btn affixPagerBtn"
-                        disabled={safePage <= 1}
-                        onClick={() => setPage((p) => Math.max(1, p - 1))}
-                    >
-                        ‹ Prev
-                    </button>
-
-                    <span className="affixPagerInfo">
-                        Page {safePage} / {totalPages}
-                    </span>
-
-                    <button
-                        type="button"
-                        className="btn affixPagerBtn"
-                        disabled={safePage >= totalPages}
-                        onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                    >
-                        Next ›
-                    </button>
-                </div>
+            <div className="affixPager corruptionSummary">
+                <div className="helpTitle">Corruptions ({items.length})</div>
+                <span>{SHOW_COCT && "With catalyst = Corruption Catalyst (coct) · "}— = unavailable</span>
             </div>
-
-            <div className="affixTableScroll">
-                <table className="affixTable corruptionsTable">
-                    <thead>
-                    <tr>
-                        <th>Item</th>
-                        <th>Corruption</th>
-                        <th>Chance</th>
-                    </tr>
-                    </thead>
-
-                    <tbody>
-                    {pageItems.map((it, idx) => (
-                        <tr key={`${safePage}-${idx}-${n(it?.displayName)}-${n(it?.chance)}`}>
-                            <td>{n(it?.displayName)}</td>
-                            <td className="affixAttr">
-                                {Array.isArray(it?.corruptionProperties) && it.corruptionProperties.length
-                                    ? it.corruptionProperties.join("\n")
-                                    : "—"}
-                            </td>
-                            <td className="corruptionChance">{n(it?.chance)}%</td>
-                        </tr>
-                    ))}
-                    </tbody>
-                </table>
-            </div>
+            {!groups.length ? <p>No matching corruptions.</p> : (
+                <div className="affixTableScroll" key={items[0].firstInput}>
+                    {groups.map(rows => {
+                        const {firstInput, displayName, itemTier} = rows[0];
+                        const title = [displayName, itemTier].filter(Boolean).join(" · ");
+                        return (
+                            <table key={firstInput || title} aria-label={title} className="affixTable corruptionsTable">
+                                <thead>
+                                <tr>
+                                    <th scope="col">{title}</th>
+                                    <th scope="col">Regular</th>
+                                    {SHOW_COCT && <th scope="col">With catalyst</th>}
+                                </tr>
+                                </thead>
+                                <tbody>
+                                {rows.map((item, index) => (
+                                    <tr key={index}>
+                                        <td className="affixAttr">{item.corruptionProperties?.join("\n") || "—"}</td>
+                                        <td>{corruptionPercent(item.chance)}</td>
+                                        {SHOW_COCT && <td>{corruptionPercent(item.coctChance)}</td>}
+                                    </tr>
+                                ))}
+                                </tbody>
+                            </table>
+                        );
+                    })}
+                </div>
+            )}
         </div>
     );
 }
@@ -3218,7 +3360,200 @@ function AffixesPanel({data, loading, error, sort, onChangeSort}) {
     </div>);
 }
 
-function UniqueTooltip({u, openDropCalculator, onLink}) {
+function prepareSetItems(items, weapons, armors, uniques) {
+    const bases = new Map();
+    for (const weaponBase of weapons) bases.set(weaponBase.code, {weaponBase});
+    for (const armorBase of armors) bases.set(armorBase.code, {armorBase});
+    for (const {jeweleryBase} of uniques) {
+        if (jeweleryBase) bases.set(jeweleryBase.code, {jeweleryBase});
+    }
+    if (!bases.has("rin")) bases.set("rin", {jeweleryBase: {code: "rin", displayName: "Ring"}});
+    return items.map(item => {
+        const base = bases.get(item.code);
+        return {...item, ...base, displayName: item.index, itemTier: uniqueBase(base)?.itemTier};
+    });
+}
+
+function autoMagicLines(roll) {
+    return (roll.displayProperties || []).map(prop => prop.displayString).filter(Boolean);
+}
+
+function AutoMagicSection({rolls, onLink, title = "Inherited auto-magic"}) {
+    if (!rolls?.length) return null;
+    return <AutoMagicRolls key={rolls[0].group} rolls={rolls} onLink={onLink} title={title}/>;
+}
+
+function eligibleFrequency(roll, level) {
+    if (level < roll.level || (roll.maxLevel > 0 && level > roll.maxLevel)) return 0;
+    return roll.frequency;
+}
+
+function autoMagicLevels(rolls) {
+    // A roll enters at its minimum and leaves after its inclusive maximum.
+    const starts = new Set([1]);
+    for (const roll of rolls) {
+        if (roll.level > 1) starts.add(roll.level);
+        if (roll.maxLevel > 0) starts.add(roll.maxLevel + 1);
+    }
+    const levels = [...starts].sort((a, b) => a - b);
+    return levels.map((start, i) => {
+        const next = levels[i + 1];
+        const label = !next ? `${start}+` : next === start + 1 ? String(start) : `${start}–${next - 1}`;
+        return {start, label};
+    });
+}
+
+function AutoMagicRolls({rolls, onLink, title}) {
+    const alternatives = rolls.length > 1;
+    const levels = autoMagicLevels(rolls);
+    const [level, setLevel] = useState(() =>
+        levels.findLast(range => rolls.some(roll => eligibleFrequency(roll, range.start) > 0))?.start ?? 1
+    );
+    const weights = rolls.map(roll => eligibleFrequency(roll, level));
+    const total = weights.reduce((sum, weight) => sum + weight, 0);
+    const count = weights.filter(weight => weight > 0).length;
+    return (
+        <section className="autoMagic" aria-label={title}>
+            <div className="hr"/>
+            <div className="uniqueHeader">{title}</div>
+            {alternatives && <div className="autoMagicControls">
+                <label>
+                    Affix level
+                    <select value={level} onChange={event => setLevel(Number(event.target.value))}>
+                        {levels.map(range => <option key={range.start} value={range.start}>{range.label}</option>)}
+                    </select>
+                </label>
+                <span aria-live="polite">
+                    {count === 0 ? "No eligible rolls" : count === 1 ? "One eligible roll" : `Rolls one of ${count} options`}
+                </span>
+            </div>}
+            <ul className="autoMagicRolls">
+                {rolls.map((roll, i) => (
+                    <li key={i} className={alternatives && !weights[i] ? "rollUnavailable" : ""}>
+                        {alternatives && <div className="rollMeta">
+                            <span>{roll.name}</span>
+                            <span>Affix level {roll.level}{roll.maxLevel ? `–${roll.maxLevel}` : "+"}</span>
+                            <strong title={weights[i] ? `Frequency ${weights[i]} of ${total}` : "Outside the selected affix level"}>
+                                {total ? (100 * weights[i] / total).toFixed(2) : "0.00"}%
+                            </strong>
+                        </div>}
+                        {autoMagicLines(roll).map((text, j) => (
+                            <div className="uniqueMod" key={j}>{renderInlineMarkdown(text, onLink)}</div>
+                        ))}
+                    </li>
+                ))}
+            </ul>
+        </section>
+    );
+}
+
+function SetModifiers({lines, onLink}) {
+    return lines.map((line, i) => (
+        <div className="uniqueMod" key={i}>{renderInlineMarkdown(line, onLink)}</div>
+    ));
+}
+
+function SetBonusSection({title, bonuses, onLink}) {
+    if (!bonuses?.length) return null;
+    return (
+        <section className="setBonuses" aria-label={title}>
+            <div className="hr"/>
+            <div className="uniqueHeader">{title}</div>
+            {bonuses.map(bonus => (
+                <div className="setBonus" key={bonus.requiredItem || bonus.requiredPieces}>
+                    <div className="bonusCondition">
+                        {bonus.requiredItem ? `With ${bonus.requiredItem}` : `${bonus.requiredPieces} pieces`}
+                    </div>
+                    <SetModifiers lines={bonus.displayProperties} onLink={onLink}/>
+                </div>
+            ))}
+        </section>
+    );
+}
+
+function SetItemTooltip({copyLink, item, members, setItemLink, onLink}) {
+    if (!item) return <div className="emptyState">Select a set item.</div>;
+    return (<>
+        <div className="tipUniqueTitle setName"><span>{item.displayName}</span>{copyLink}</div>
+        <div className="tipSubtitle">{uniqueBase(item)?.displayName || item.code}</div>
+        <div className="hr"/>
+        <div className="uniqueHeader setName">{item.set}</div>
+        <ul className="setMembers" aria-label={`Items in ${item.set}`}>
+            {members.map(piece => (
+                <li key={piece.index}>
+                    {piece.index === item.index ? (
+                        <span aria-current="true">{piece.displayName}</span>
+                    ) : (
+                        <a className="d2link" {...setItemLink(piece)}>
+                            {piece.displayName}
+                        </a>
+                    )}
+                </li>
+            ))}
+        </ul>
+        {nz(item.requiredLevel) && lineKV("Required Level:", item.requiredLevel, "req")}
+        {item.displayProperties?.length > 0 && <>
+            <div className="hr"/>
+            <div className="uniqueHeader">Item modifiers</div>
+            <SetModifiers lines={item.displayProperties} onLink={onLink}/>
+        </>}
+        <AutoMagicSection rolls={item.autoMagic} onLink={onLink}/>
+        <SetBonusSection title="Item bonuses" bonuses={item.itemBonuses} onLink={onLink}/>
+        <SetBonusSection title="Partial set bonuses" bonuses={item.partialSetBonuses} onLink={onLink}/>
+        {item.fullSetBonus && <SetBonusSection title="Full set bonus" bonuses={[item.fullSetBonus]} onLink={onLink}/>}
+
+    </>);
+}
+
+function rollCount(pool) {
+    return pool.minRolls === pool.maxRolls ? pool.minRolls : `${pool.minRolls}–${pool.maxRolls}`;
+}
+
+function RandomModifierPool({pool, onLink}) {
+    const [query, setQuery] = useState("");
+    const needle = query.trim().toLowerCase();
+    const options = pool.modifiers.filter(mod =>
+        mod.displayProperties.join(" ").toLowerCase().replace(/\s+/g, " ").includes(needle)
+    );
+    return (
+        <section className="modifierPool" aria-label={pool.name}>
+            <div className="hr"/>
+            <div className="uniqueHeader">{pool.name}</div>
+            <div className="rollHint">
+                Rolls <strong>{rollCount(pool)}</strong> {pool.maxRolls === 1 ? "modifier" : "modifiers"} from {pool.modifiers.length} options
+            </div>
+            <div className="poolChanceHint">Chance per item · Each modifier can roll once</div>
+            {pool.modifiers.length > 15 && (
+                <input type="search" aria-label={`Filter ${pool.name} modifiers`}
+                       placeholder="Filter modifiers in this pool…" value={query}
+                       onChange={event => setQuery(event.target.value)}/>
+            )}
+            {options.length ? (
+                <ol className="poolOptions" key={needle} aria-label="Available modifiers"
+                    onKeyDown={event => event.stopPropagation()} tabIndex={0}>
+                    {options.map(mod => (
+                        <li key={mod.id} value={mod.id}>
+                            <div className="poolOption">
+                                <div>
+                                    {mod.displayProperties.map((line, i) => (
+                                        <div key={i}>{renderInlineMarkdown(line, onLink)}</div>
+                                    ))}
+                                </div>
+                                {Number.isFinite(mod.occurrenceChance) && (
+                                    <span className="poolChance" title={`Weight ${mod.weight} · Chance per item`}>
+                                        {mod.occurrenceChance.toFixed(2)}%
+                                    </span>
+                                )}
+                            </div>
+                        </li>
+                    ))}
+                </ol>
+            ) : <div className="rollHint">No matching modifiers.</div>}
+        </section>
+    );
+}
+
+function UniqueTooltip({copyLink, u, openDropCalculator, onLink}) {
     if (!u) return <div className="emptyState">Select an item.</div>;
 
     const title = n(u?.displayName) || "Unknown Unique";
@@ -3241,7 +3576,7 @@ function UniqueTooltip({u, openDropCalculator, onLink}) {
     const hasDropRate = dropRate !== null && dropRate !== undefined && String(dropRate).trim() !== "";
     const hasOccurrenceChance = occurrenceChance !== null && occurrenceChance !== undefined && String(occurrenceChance).trim() !== "";
     const hasOccurrenceChanceCurrency = occurrenceChanceCurrency !== null && occurrenceChanceCurrency !== undefined && String(occurrenceChanceCurrency).trim() !== "";
-    const hasDropInfo = hasDropSource || hasDropRate || hasOccurrenceChance || hasOccurrenceChanceCurrency;
+    const hasDropInfo = u.bossDrops?.length > 0 || hasDropSource || hasDropRate || hasOccurrenceChance || hasOccurrenceChanceCurrency;
 
     const itemType = getItemTypeForUnique(u);
     const requiredLevel = getRequiredLevelForUnique(u, itemType);
@@ -3293,7 +3628,8 @@ function UniqueTooltip({u, openDropCalculator, onLink}) {
                 : "Divine Orb";
 
     return (<>
-        <div className="tipUniqueTitle">{title}</div>
+        <div className="tipUniqueTitle"><span>{title}</span>{copyLink}</div>
+        <UniqueVariant item={u}/>
         <div className="tipSubtitle">
             {baseName}
         </div>
@@ -3313,6 +3649,7 @@ function UniqueTooltip({u, openDropCalculator, onLink}) {
             {has(u?.displayDefense) && lineKV("Defense:", n(u?.displayDefense), "")}
         </>) : null}
 
+        {(mods.length > 0 || !u.modifierPools?.length) && <>
         <div className="hr"/>
         <div className="uniqueHeader">Unique modifiers</div>
 
@@ -3335,11 +3672,23 @@ function UniqueTooltip({u, openDropCalculator, onLink}) {
             });
         })) : (<div className="line dim">No modifiers listed.</div>)}
 
+        </>}
+        {u.modifierPools?.map((pool, i) => (
+            <RandomModifierPool key={`${u.index}-${pool.id}-${i}`} pool={pool} onLink={onLink}/>
+        ))}
+        <AutoMagicSection rolls={u.autoMagic} onLink={onLink}/>
+
         {hasDropInfo && !u?.hellforged ? (<>
             <div className="hr"/>
             <div className="dropHeader">Drop information</div>
-            {hasDropSource && lineKV("Drop source:", String(dropSource), "")}
-            {hasDropRate && lineKV("Drop rate:", String(dropRate), "")}
+            {u.bossDrops?.length ? u.bossDrops.map(drop =>
+                <React.Fragment key={drop.boss + drop.version}>
+                    {lineKV(drop.boss + (drop.version === "Event" ? "" : " (" + drop.version + ")") + ":", bossChance(drop.chance))}
+                </React.Fragment>
+            ) : <>
+                {hasDropSource && lineKV("Drop source:", String(dropSource), "")}
+                {hasDropRate && lineKV("Drop rate:", String(dropRate), "")}
+            </>}
             {hasOccurrenceChance && lineKV("Occurrence chance:", String(occurrenceChance), "")}
         </>) : null}
 
@@ -3433,7 +3782,7 @@ function StaticDataPanel({data, loading, error, search, onLink}) {
         return (
             <div className="helpPanel">
                 <div className="helpBody">
-                    <div className="emptyState">No cube recipes match your search.</div>
+                    <div className="emptyState">No results match your search.</div>
                 </div>
             </div>
         );
@@ -3481,12 +3830,33 @@ function StaticDataPanel({data, loading, error, search, onLink}) {
     </>);
 }
 
-function TabsBar({
-                     tab,
-                     setTab,
-                     damnationMode,
-                     toggleDamnationMode,
-                 }) {
+function SiteHeader({damnationMode, toggleDamnationMode}) {
+    return <header className="siteHeader">
+        <div className="headerInner">
+            <img className="scrollLogo" src={import.meta.env.BASE_URL + "archivist-scroll.svg"} alt=""/>
+            <div className="brand">
+                <div>Sanctuary of Exile</div>
+                <h1>The Archivist</h1>
+            </div>
+            <a href="https://lukaszpg.github.io/TheArchivistSoE/armory/" className="armoryLink"
+               target="_blank" rel="noopener noreferrer">
+                Armory <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13 13 3M4 3h9v9"/></svg>
+            </a>
+            <div className="modeActions" role="group" aria-label="Game mode">
+                <button aria-pressed={!damnationMode} onClick={() => toggleDamnationMode(false)}>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 3 6v6q0 6 9 10 9-4 9-10V6zM12 3v18M4 10h16"/></svg>
+                    Standard
+                </button>
+                <button aria-pressed={damnationMode} onClick={() => toggleDamnationMode(true)}>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22c-8 0-11-8-6-15 0 3 1 4 2 5 4-4 4-8 3-10 5 2 7 7 6 10l2-3c4 7 0 13-7 13zM12 22q-5-2 0-8 5 6 0 8z"/></svg>
+                    Damnation
+                </button>
+            </div>
+        </div>
+    </header>;
+}
+
+function TabsBar({tab, mode, setTab}) {
     const [moreOpen, setMoreOpen] = React.useState(false);
     const moreRef = React.useRef(null);
 
@@ -3502,6 +3872,8 @@ function TabsBar({
     ];
 
     const moreKeys = [
+        "bossdrops",
+        "sets",
         "fatecards",
         "kiln",
         "corruptions",
@@ -3537,15 +3909,15 @@ function TabsBar({
             <div className="tabsLeft">
                 <div className="tabs">
                     {mainKeys.map((key) => (
-                        <div
+                        <a
                             key={key}
                             className={"tab" + (tab === key ? " active" : "")}
-                            onClick={() => selectTab(key)}
-                            role="button"
-                            tabIndex={0}
+                            href={pageUrl({tab: key, mode})}
+                            aria-current={tab === key ? "page" : undefined}
+                            onClick={event => followLink(event, () => selectTab(key))}
                         >
                             {renderTabTitle(key)}
-                        </div>
+                        </a>
                     ))}
 
                     <div className="moreTabsWrap" ref={moreRef}>
@@ -3561,15 +3933,15 @@ function TabsBar({
                         {moreOpen && (
                             <div className="moreTabsDropdown">
                                 {moreKeys.map((key) => (
-                                    <div
+                                    <a
                                         key={key}
                                         className={"moreTabItem" + (tab === key ? " active" : "")}
-                                        onClick={() => selectTab(key)}
-                                        role="button"
-                                        tabIndex={0}
+                                        href={pageUrl({tab: key, mode})}
+                                        aria-current={tab === key ? "page" : undefined}
+                                        onClick={event => followLink(event, () => selectTab(key))}
                                     >
                                         {renderTabTitle(key)}
-                                    </div>
+                                    </a>
                                 ))}
                             </div>
                         )}
@@ -3577,31 +3949,34 @@ function TabsBar({
                 </div>
             </div>
 
-            <div className="tabsRight">
-                <label className="toggleWrap topBarToggle">
-                    <span className="toggleLabel">Damnation</span>
-                    <div className="toggle">
-                        <input
-                            type="checkbox"
-                            checked={damnationMode}
-                            onChange={(e) => toggleDamnationMode(e.target.checked)}
-                        />
-                        <span className="toggleSlider"/>
-                    </div>
-                </label>
-            </div>
         </div>
     );
 }
 
 
 export default function App() {
-    const [damnationMode, setDamnationMode] = React.useState(
-        localStorage.getItem("damnation") === "true"
-    );
+    const {page, navigate, openTab, filter} = useNavigation(TABS);
+    const {tab, mode, q: search = "", tier: tierValue = "", type: typeValue = "",
+        sockets: socketsValue = "", source: uberValue = "", affix: affixTypeValue = "",
+        count: runeCountValue = ""} = page;
+    const damnationMode = mode === "damnation";
+    const hellforgedValue = !!page.hellforged;
+    const selectedRunes = useMemo(() => page.runes?.split(",") ?? [], [page.runes]);
+    const setSearch = filter("q");
+    const setTypeValue = filter("type");
+    const setTierValue = filter("tier");
+    const setSocketsValue = filter("sockets");
+    const setUberValue = filter("source");
+    const setHellforgedValue = filter("hellforged");
+    const setAffixTypeValue = filter("affix");
+    const setRuneCountValue = filter("count");
+    const setSelectedRunes = runes => filter("runes")(runes.join(","));
+
     const weapons = useJson("Weapons.json", damnationMode);
     const armors = useJson("Armors.json", damnationMode);
     const uniques = useJson("Uniques.json", damnationMode);
+    const bossDrops = useJson("BossDrops.json", damnationMode);
+    const sets = useJson("SetItems.json", damnationMode);
     const runewords = useJson("Runewords.json", damnationMode);
     const sacreds = useJson("Sacreds.json", damnationMode);
     const cube = useJson("Cube.json", damnationMode);
@@ -3618,31 +3993,18 @@ export default function App() {
 
     const INFO_OPEN_STORAGE_KEY = "the-archivist-v1";
     const searchInputRef = React.useRef(null);
-    const skipAutoIndexRef = React.useRef(false);
     const cubeSearchInputRef = React.useRef(null);
     const ascendanciesSearchInputRef = React.useRef(null);
     const kilnSearchInputRef = React.useRef(null);
     const mappingSearchInputRef = React.useRef(null);
     const skillsSearchInputRef = React.useRef(null);
     const changesSearchInputRef = React.useRef(null);
-    const skipFilterResetRef = React.useRef(false);
-    const [pendingLinkTarget, setPendingLinkTarget] = useState(null);
     const [showTopButton, setShowTopButton] = useState(false);
 
-    const [tab, setTab] = useState("weapons");
-    const [dropCalculatorRequest, setDropCalculatorRequest] = useState(null);
-
-    const openDropCalculator = (itemName) => {
-        setDropCalculatorRequest({
-            item: itemName
-        });
-
-        setTab("dropcalc");
-    };
-
-    const toggleDamnationMode = (checked) => {
-        setDamnationMode(checked);
-        localStorage.setItem("damnation", checked ? "true" : "false");
+    const openDropCalculator = itemName => openTab("dropcalc", {q: itemName});
+    const toggleDamnationMode = checked => {
+        localStorage.setItem("damnation", String(checked));
+        navigate({...page, mode: checked ? "damnation" : "standard"});
     };
 
     const [affixSort, setAffixSort] = useState({
@@ -3657,8 +4019,8 @@ export default function App() {
     const info = INFO_BY_TAB[tab] || {title: "About", text: ""};
     const infoOpen = !!infoOpenByTab[tab];
 
-    const dataset = tab === "weapons" ? weapons : tab === "armors" ? armors : tab === "uniques" ?
-        uniques : tab === "runewords" ? runewords : tab === "sacreds" ? sacreds : tab === "affixes" ?
+    const dataset = tab === "bossdrops" ? bossDrops : tab === "weapons" ? weapons : tab === "armors" ? armors : tab === "uniques" ?
+        uniques : tab === "sets" ? sets : tab === "runewords" ? runewords : tab === "sacreds" ? sacreds : tab === "affixes" ?
             affixes : tab === "skills" ? skills : tab === "corruptions" ? corruptions : tab === "fatecards" ?
                 fateCards : weapons; // fallback
 
@@ -3678,11 +4040,9 @@ export default function App() {
     }
 
     function toggleRuneFilter(rune) {
-        setSelectedRunes((prev) =>
-            prev.includes(rune)
-                ? prev.filter((x) => x !== rune)
-                : [...prev, rune]
-        );
+        setSelectedRunes(selectedRunes.includes(rune)
+            ? selectedRunes.filter(x => x !== rune)
+            : [...selectedRunes, rune]);
     }
 
     function sacredRunes(s) {
@@ -3690,24 +4050,6 @@ export default function App() {
             ALL_RUNES.includes(n(x))
         );
     }
-
-    useEffect(() => {
-        if (tab !== "cube") {
-            setCubeSearch("");
-        }
-    }, [tab]);
-
-    useEffect(() => {
-        if (tab !== "changes") {
-            setChangesSearch("");
-        }
-    }, [tab]);
-
-    useEffect(() => {
-        if (tab !== "skills") {
-            setSkillsSearch("");
-        }
-    }, [tab]);
 
     useEffect(() => {
         try {
@@ -3725,95 +4067,25 @@ export default function App() {
         }
     }, []);
 
-    const [search, setSearch] = useState("");
-    const [typeValue, setTypeValue] = useState("");
-    const [tierValue, setTierValue] = useState("");
-    const [socketsValue, setSocketsValue] = useState("");
-    const [cubeSearch, setCubeSearch] = useState("");
-    const [kilnSearch, setKilnSearch] = useState("");
-    const [ascendanciesSearch, setAscendanciesSearch] = useState("");
-    const [mappingSearch, setMappingSearch] = useState("");
-    const [changesSearch, setChangesSearch] = useState("");
-    const [skillsSearch, setSkillsSearch] = useState("");
-    const [uberValue, setUberValue] = useState(false);
-    const [hellforgedValue, setHellforgedValue] = useState(false);
-    const [pendingUniqueCode, setPendingUniqueCode] = useState("");
-    const [pendingSacredMatch, setPendingSacredMatch] = useState(null);
-    const [highlightOnly, setHighlightOnly] = useState(false);
-    const [affixTypeValue, setAffixTypeValue] = useState("");
-    const [runeCountValue, setRuneCountValue] = useState("");
-    const [selectedRunes, setSelectedRunes] = useState([]);
     const [showRuneFilterBar, setShowRuneFilterBar] = useState(false);
 
-    const items = dataset.data;
+    const items = useMemo(() => {
+        if (tab === "corruptions") return dataset.data.map(prepareCorruption);
+        if (tab === "sets") return prepareSetItems(dataset.data, weapons.data, armors.data, uniques.data);
+        return dataset.data;
+    }, [tab, dataset.data, weapons.data, armors.data, uniques.data]);
 
-    const handleVersionClick = () => {
-        setTab("changelog");
-    };
+    const handleVersionClick = () => openTab("changelog");
 
-    const handleMarkdownAppLink = React.useCallback(({tab: targetTab, name}) => {
-        const t = (targetTab || "").toLowerCase();
-        const label = (name || "").trim();
-        const hasName = !!label;
-        const needle = label.toLowerCase();
-
-        // --- Cube Recipes tab ---
-        if (t === "cube") {
-            setTab("cube");
-            if (hasName) {
-                setCubeSearch(needle);
-                if (cubeSearchInputRef.current) {
-                    cubeSearchInputRef.current.focus();
-                    cubeSearchInputRef.current.select();
-                }
-            }
-            // if no name → just jump to tab, keep existing cubeSearch as-is
-            return;
-        }
-
-        // --- SoE changes tab ---
-        if (t === "changes") {
-            setTab("changes");
-            if (hasName) {
-                setChangesSearch(needle);
-                if (changesSearchInputRef.current) {
-                    changesSearchInputRef.current.focus();
-                    changesSearchInputRef.current.select();
-                }
-            }
-            return;
-        }
-
-        // --- Skills tab ---
-        if (t === "skills") {
-            setTab("skills");
-            if (hasName) {
-                setSkillsSearch(needle);
-                if (skillsSearchInputRef.current) {
-                    skillsSearchInputRef.current.focus();
-                    skillsSearchInputRef.current.select();
-                }
-            }
-            // if no name → just jump to tab, keep existing skillsSearch as-is
-            return;
-        }
-
-        // If there's no name part, just jump to the tab and let normal
-        // "tab change" behavior reset filters etc.
-        if (!hasName) {
-            setTab(t);
-            return;
-        }
-
-        // Name present → full "go-to-item" behavior
-        skipFilterResetRef.current = true;
-        skipAutoIndexRef.current = true;
-
-        setTab(t);
-        setSearch(needle);
-        setPendingLinkTarget({tab: t, name: needle});
-    }, []);
-
+    function handleMarkdownAppLink({tab: targetTab, name}) {
+        const target = targetTab.toLowerCase();
+        const label = n(name);
+        if (!label) return openTab(target);
+        const data = {uniques, weapons, armors, sets, runewords, sacreds, fatecards: fateCards}[target]?.data;
+        const match = data?.find(row => [row.displayName, row.index, row.runewordName, row.name]
+            .some(value => n(value).toLowerCase() === label.toLowerCase()));
+        openTab(target, match ? itemRoutes(target, data).get(match) : {q: label});
+    }
 
     const typeOptions = useMemo(() => {
         if (!items.length) return [];
@@ -3822,6 +4094,7 @@ export default function App() {
 
         if (tab === "armors") return Array.from(new Set(items.map(armorTypeForFilter).filter(Boolean))).sort();
 
+        if (tab === "sets") return [...new Set(items.map(item => item.set).filter(Boolean))].sort();
         if (tab === "uniques") return Array.from(new Set(items.map(uniqueBaseTypeLabel).filter(Boolean))).sort();
 
         if (tab === "runewords") {
@@ -3851,35 +4124,11 @@ export default function App() {
         });
     }, [items]);
 
-    useEffect(() => {
-        // If we just switched tabs via an internal Markdown app: link,
-        // skip resetting filters once.
-        if (skipFilterResetRef.current) {
-            skipFilterResetRef.current = false;
-            return;
-        }
-
-        setSearch("");
-        setTypeValue("");
-        setTierValue("");
-        setSocketsValue("");
-        setUberValue(false);
-        setHellforgedValue(false);
-        setHighlightOnly(false);
-        setAffixTypeValue("");
-        setRuneCountValue("");
-        setSelectedRunes([]);
-
-        setActiveIndex(0);
-    }, [tab]);
-
     const filtered = useMemo(() => {
         const {phrases, terms} = parseSearchQuery(search);
 
         // 1) Apply all existing filters first
         const base = items.filter((it) => {
-            const name = (n(it?.displayName) || n(it?.runewordName) || n(it?.name)).toLowerCase();
-
             const searchText = buildSearchTextForItem(tab, it);
 
             for (const p of phrases) {
@@ -3891,37 +4140,26 @@ export default function App() {
             }
 
             if (tierValue && n(it?.itemTier) !== tierValue) return false;
+            if (tab === "sets" && typeValue && it.set !== typeValue) return false;
 
             if (tab === "weapons") {
                 if (typeValue && weaponTypeForFilter(it) !== typeValue) return false;
                 if (socketsValue && Number(it?.maxSockets) !== Number(socketsValue)) return false;
-
-                if (highlightOnly && !isHighlightedItem(it)) {
-                    return false;
-                }
             }
 
             if (tab === "armors") {
                 if (typeValue && armorTypeForFilter(it) !== typeValue) return false;
                 if (socketsValue && Number(it?.maxSockets) !== Number(socketsValue)) return false;
-
-                if (highlightOnly && !isHighlightedItem(it)) {
-                    return false;
-                }
             }
 
             if (tab === "uniques") {
                 if (typeValue && uniqueBaseTypeLabel(it) !== typeValue) return false;
 
-                if (uberValue && !isUberUnique(it)) {
+                if (!matchesDropSource(it, uberValue)) {
                     return false;
                 }
 
                 if (hellforgedValue && !isHellforged(it)) {
-                    return false;
-                }
-
-                if (highlightOnly && !isHighlightedItem(it)) {
                     return false;
                 }
             }
@@ -3930,10 +4168,6 @@ export default function App() {
                 if (typeValue) {
                     const types = runewordAllTypes(it);
                     if (!types.includes(typeValue)) return false;
-                }
-
-                if (highlightOnly && !isHighlightedItem(it)) {
-                    return false;
                 }
 
                 if (runeCountValue) {
@@ -4024,137 +4258,49 @@ export default function App() {
 
         // 3) Other tabs: just return filtered list as before
         return base;
-    }, [items, tab, search, tierValue, typeValue, socketsValue, uberValue, hellforgedValue, highlightOnly, affixTypeValue, runeCountValue, selectedRunes]);
+    }, [items, tab, search, tierValue, typeValue, socketsValue, uberValue, hellforgedValue, affixTypeValue, runeCountValue, selectedRunes]);
 
-    useEffect(() => {
-        if (!pendingLinkTarget) return;
-        if (tab !== pendingLinkTarget.tab) return;
-        if (dataset.loading) return;
-
-        const targetName = pendingLinkTarget.name;
-
-        const idx = filtered.findIndex((it) => {
-            const nm = (n(it?.displayName) || n(it?.runewordName) || n(it?.name)).toLowerCase();
-
-            return nm === targetName;
-        });
-
-        if (idx >= 0) {
-            setActiveIndex(idx);
-        } else if (filtered.length) {
-            setActiveIndex(0);
-        }
-
-        setPendingLinkTarget(null);
-    }, [pendingLinkTarget, tab, dataset.loading, filtered]);
-
-    const [activeIndex, setActiveIndex] = useState(0);
-
-    useEffect(() => {
-        if (skipAutoIndexRef.current) {
-
-            skipAutoIndexRef.current = false;
-            return;
-        }
-
-        setActiveIndex(0);
-    }, [tab, search, tierValue, typeValue, socketsValue, uberValue, highlightOnly]);
-
-    useEffect(() => {
-        if (!pendingUniqueCode) return;
-        if (tab !== "uniques") return;
-        if (dataset.loading) return;
-
-        const idx = dataset.data.findIndex((it) => n(it?.code) === pendingUniqueCode);
-        if (idx >= 0) setActiveIndex(idx);
-
-        setPendingUniqueCode("");
-    }, [pendingUniqueCode, tab, dataset.loading, dataset.data]);
-
-    useEffect(() => {
-        if (!pendingSacredMatch) return;
-        if (tab !== "sacreds") return;
-        if (sacreds.loading) return;
-
-        const {name, types} = pendingSacredMatch;
-
-        const all = sacreds.data;
-        const idx = all.findIndex((s) => {
-            const sName = n(s?.displayName).toLowerCase();
-            if (name && sName !== name) return false;
-
-            const sTypes = sacredTypes(s).map((t) => t.toLowerCase());
-            for (const t of types) {
-                if (!sTypes.includes(t)) return false;
-            }
-            return true;
-        });
-
-        if (idx >= 0) setActiveIndex(idx);
-
-        setPendingSacredMatch(null);
-    }, [pendingSacredMatch, tab, sacreds.loading, sacreds.data, setActiveIndex]);
-
+    const routes = useMemo(() => itemRoutes(tab, items), [tab, items]);
+    const activeIndex = selectedIndex(filtered, routes, page);
     const activeItem = filtered[activeIndex] ?? null;
+    const itemUrl = row => pageUrl({tab, mode, ...routes.get(row)});
+    const copyLink = activeItem && <CopyItemLink url={itemUrl(activeItem)}/>;
+    const setMembers = tab === "sets" && activeItem
+        ? items.filter(piece => piece.set === activeItem.set)
+        : [];
 
-    function jumpToSacred(sacredName, itemTypes) {
-        const name = n(sacredName);
-        const types = Array.isArray(itemTypes) ? itemTypes.map((t) => n(t).toLowerCase()).filter(Boolean) : [];
+    const selectItem = React.useCallback(row => {
+        const route = routes.get(row);
+        if (route) navigate({...page, ...route});
+    }, [routes, navigate, page]);
 
-        if (!name && !types.length) return;
+    function linkTo(target, options) {
+        const next = {tab: target, mode, ...options};
+        return {href: pageUrl(next), onClick: event => followLink(event, () => navigate(next))};
+    }
 
-        skipAutoIndexRef.current = true;
+    function setItemLink(piece) {
+        if (filtered.includes(piece)) return linkTo("sets", {...page, ...routes.get(piece)});
+        return linkTo("sets", {type: piece.set, item: piece.index});
+    }
 
-        setTab("sacreds");
-
-        setSearch("");
-        setTypeValue("");
-        setTierValue("");
-        setSocketsValue("");
-        setUberValue(false);
-        setHellforgedValue(false);
-        setHighlightOnly(false);
-
-        setPendingSacredMatch({
-            name: name.toLowerCase(), types,
+    function sacredLink(sacredName, itemTypes) {
+        const types = (Array.isArray(itemTypes) ? itemTypes : []).map(t => n(t).toLowerCase()).filter(Boolean);
+        const match = sacreds.data.find(row => {
+            if (sacredName && n(row.displayName).toLowerCase() !== n(sacredName).toLowerCase()) return false;
+            const available = sacredTypes(row).map(t => t.toLowerCase());
+            return types.every(t => available.includes(t));
         });
+        return linkTo("sacreds", match ? itemRoutes("sacreds", sacreds.data).get(match) : {q: sacredName});
     }
 
-    function jumpToCode(code) {
-        const c = n(code);
-        if (!c) return;
-
-        skipAutoIndexRef.current = true;
-
-        setSearch("");
-        setTypeValue("");
-        setTierValue("");
-        setSocketsValue("");
-        setUberValue(false);
-        setHellforgedValue(false);
-        setHighlightOnly(false);
-
-        const all = dataset.data;
-        const idx = all.findIndex((it) => n(it?.code) === c);
-        if (idx >= 0) setActiveIndex(idx);
+    function tierLink(code) {
+        return linkTo(tab, {item: code});
     }
 
-    function jumpToUnique(code) {
-        const c = n(code);
-        if (!c) return;
-
-        skipAutoIndexRef.current = true;
-
-        setTab("uniques");
-
-        setSearch("");
-        setTypeValue("");
-        setTierValue("");
-        setSocketsValue("");
-        setUberValue(false);
-        setHellforgedValue(false);
-        setHighlightOnly(false);
-        setPendingUniqueCode(c);
+    function uniqueLink(code, name) {
+        const match = uniques.data.find(row => row.code === code && row.displayName === name);
+        return linkTo("uniques", match ? itemRoutes("uniques", uniques.data).get(match) : {q: name});
     }
 
     useEffect(() => {
@@ -4193,25 +4339,18 @@ export default function App() {
             const tag = e.target?.tagName;
             if (tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA") return;
 
-            if (e.key === "ArrowDown") {
-                e.preventDefault();
-                setActiveIndex((i) => Math.min(i + 1, Math.max(filtered.length - 1, 0)));
-                return;
-            }
-
-            if (e.key === "ArrowUp") {
-                e.preventDefault();
-                setActiveIndex((i) => Math.max(i - 1, 0));
-                return;
-            }
+            if (!routes.size || !filtered.length || !["ArrowDown", "ArrowUp"].includes(e.key)) return;
+            e.preventDefault();
+            const next = activeIndex + (e.key === "ArrowDown" ? 1 : -1);
+            if (filtered[next]) selectItem(filtered[next]);
         }
 
         window.addEventListener("keydown", onKeyDown);
         return () => window.removeEventListener("keydown", onKeyDown);
-    }, [tab, filtered.length]);
-
+    }, [tab, routes, filtered, activeIndex, selectItem]);
 
     const subLabel = useMemo(() => {
+        if (tab === "sets") return item => item.set;
         if (tab === "weapons") return (it) => weaponTypeLabel(it);
         if (tab === "armors") return (it) => armorTypeLabel(it);
         if (tab === "uniques") {
@@ -4242,6 +4381,11 @@ export default function App() {
     }, [tab]);
 
     const tinyLabel = useMemo(() => {
+        if (tab === "sets") return item => {
+            const count = item.autoMagic?.length || 0;
+            const label = count > 1 ? `${count} auto-magic options` : count ? "Auto-magic" : "";
+            return [uniqueBase(item)?.displayName || item.code, label].filter(Boolean).join(" · ");
+        };
         if (tab === "weapons") {
             return (it) => {
                 const parts = [];
@@ -4300,11 +4444,12 @@ export default function App() {
 
     const countLabel = dataset.loading ? "Loading…" : dataset.error ? `Error: ${dataset.error.message}` : `${filtered.length} items`;
     const showSockets = tab === "weapons" || tab === "armors";
-    const typePlaceholder = tab === "uniques" ? "All base types" : (tab === "runewords" || tab === "sacreds") ? "All item types" : "All types";
+    const typePlaceholder = tab === "sets" ? "All sets" : tab === "uniques" ? "All base types" : (tab === "runewords" || tab === "sacreds") ? "All item types" : "All types";
 
     return (<div className="appRoot">
+        <SiteHeader damnationMode={damnationMode} toggleDamnationMode={toggleDamnationMode}/>
         <div className="wrap">
-            <TabsBar tab={tab} setTab={setTab} damnationMode={damnationMode} toggleDamnationMode={toggleDamnationMode}/>
+            <TabsBar tab={tab} mode={mode} setTab={openTab}/>
 
             {tab === "help" ? (<HelpPanel/>) : tab === "calculators" ? (<>
                     <div className="calcWide">
@@ -4316,8 +4461,8 @@ export default function App() {
                 </>
             ) : tab === "dropcalc" ? (
                 <DropCalculatorPanel
-                    request={dropCalculatorRequest}
-                    clearRequest={() => setDropCalculatorRequest(null)}
+                    initialQuery={search}
+                    visibleUniques={uniques.data}
                     damnationMode={damnationMode}
                 />
             ) : tab === "kiln" ? (<>
@@ -4326,8 +4471,8 @@ export default function App() {
                         <input
                             type="text"
                             ref={kilnSearchInputRef}
-                            value={kilnSearch}
-                            onChange={(e) => setKilnSearch(e.target.value)}
+                            value={search}
+                            onChange={(e) => setSearch(e.target.value)}
                             className="searchBar"
                             placeholder="Search..."
                         />
@@ -4337,7 +4482,7 @@ export default function App() {
                     data={kiln.data}
                     loading={kiln.loading}
                     error={kiln.error}
-                    search={kilnSearch}
+                    search={search}
                     onLink={handleMarkdownAppLink}
                 />
             </>) : tab === "cube" ? (<>
@@ -4346,8 +4491,8 @@ export default function App() {
                         <input
                             type="text"
                             ref={cubeSearchInputRef}
-                            value={cubeSearch}
-                            onChange={(e) => setCubeSearch(e.target.value)}
+                            value={search}
+                            onChange={(e) => setSearch(e.target.value)}
                             className="searchBar"
                             placeholder="Search cube recipes…"
                         />
@@ -4357,7 +4502,7 @@ export default function App() {
                     data={cube.data}
                     loading={cube.loading}
                     error={cube.error}
-                    search={cubeSearch}
+                    search={search}
                     onLink={handleMarkdownAppLink}
                 />
             </>) : tab === "ascendancies" ? (<>
@@ -4366,18 +4511,23 @@ export default function App() {
                         <input
                             type="text"
                             ref={ascendanciesSearchInputRef}
-                            value={ascendanciesSearch}
-                            onChange={(e) => setAscendanciesSearch(e.target.value)}
+                            value={search}
+                            onChange={(e) => setSearch(e.target.value)}
                             className="searchBar"
                             placeholder="Search..."
                         />
                     </div>
                 </div>
                 <StaticDataPanel
-                    data={ascendancies.data}
+                    data={[
+                        ...ascendancyGuide.map(section => section.id === "about"
+                            ? {...section, text: [...section.text, `There are ${ascendancies.data.length} ascendancies implemented at the moment.`]}
+                            : section),
+                        ...ascendancies.data
+                    ]}
                     loading={ascendancies.loading}
                     error={ascendancies.error}
-                    search={ascendanciesSearch}
+                    search={search}
                     onLink={handleMarkdownAppLink}
                 />
             </>) : tab === "mapping" ? (<>
@@ -4386,8 +4536,8 @@ export default function App() {
                         <input
                             type="text"
                             ref={mappingSearchInputRef}
-                            value={mappingSearch}
-                            onChange={(e) => setMappingSearch(e.target.value)}
+                            value={search}
+                            onChange={(e) => setSearch(e.target.value)}
                             className="searchBar"
                             placeholder="Search..."
                         />
@@ -4397,10 +4547,14 @@ export default function App() {
                     data={mapping.data}
                     loading={mapping.loading}
                     error={mapping.error}
-                    search={mappingSearch}
+                    search={search}
                     onLink={handleMarkdownAppLink}
                 />
-            </>) : tab === "corruptions" ? (<>
+            </>) : tab === "bossdrops" ? (
+                <BossDropsPanel dataset={bossDrops} uniques={uniques.data} cards={fateCards.data}
+                    selected={page.boss || ""} setSelected={filter("boss")}
+                    rewardLink={(target, item) => linkTo(target, {item})}/>
+            ) : tab === "corruptions" ? (<>
                 <div className="filtersStack">
                     <FiltersBar
                         search={search}
@@ -4419,12 +4573,10 @@ export default function App() {
                         tiers={tierOptions}
                         showSockets={showSockets}
                         showUber={tab === "uniques"}
+                        bossOptions={bossDrops.data}
                         typePlaceholder={typePlaceholder}
                         searchInputRef={searchInputRef}
-                        showTier={tab !== "runewords" && tab !== "sacreds" && tab !== "affixes" && tab !== "corruptions" && tab !== "fatecards"}
-                        showHighlight={tab === "uniques" || tab === "runewords" || tab === "weapons" || tab === "armors"}
-                        highlightOnly={highlightOnly}
-                        setHighlightOnly={setHighlightOnly}
+                        tierPlaceholder="All qualities"
                         showAffixType={tab === "affixes"}
                         affixTypeValue={affixTypeValue}
                         setAffixTypeValue={setAffixTypeValue}
@@ -4440,8 +4592,8 @@ export default function App() {
                         <input
                             type="text"
                             ref={skillsSearchInputRef}
-                            value={skillsSearch}
-                            onChange={(e) => setSkillsSearch(e.target.value)}
+                            value={search}
+                            onChange={(e) => setSearch(e.target.value)}
                             className="searchBar"
                             placeholder="Search skills…"
                         />
@@ -4451,7 +4603,7 @@ export default function App() {
                     data={skills.data}
                     loading={skills.loading}
                     error={skills.error}
-                    search={skillsSearch}
+                    search={search}
                     onLink={handleMarkdownAppLink}
                 />
             </>) : tab === "affixes" ? (<>
@@ -4473,12 +4625,10 @@ export default function App() {
                         tiers={tierOptions}
                         showSockets={showSockets}
                         showUber={tab === "uniques"}
+                        bossOptions={bossDrops.data}
                         typePlaceholder={typePlaceholder}
                         searchInputRef={searchInputRef}
                         showTier={tab !== "runewords" && tab !== "sacreds" && tab !== "affixes" && tab !== "fatecards"}
-                        showHighlight={tab === "uniques" || tab === "runewords" || tab === "weapons" || tab === "armors"}
-                        highlightOnly={highlightOnly}
-                        setHighlightOnly={setHighlightOnly}
                         showAffixType={tab === "affixes"}
                         affixTypeValue={affixTypeValue}
                         setAffixTypeValue={setAffixTypeValue}
@@ -4520,8 +4670,8 @@ export default function App() {
                         <input
                             type="text"
                             ref={changesSearchInputRef}
-                            value={changesSearch}
-                            onChange={(e) => setChangesSearch(e.target.value)}
+                            value={search}
+                            onChange={(e) => setSearch(e.target.value)}
                             className="searchBar"
                             placeholder="Search SoE changes…"
                         />
@@ -4531,7 +4681,7 @@ export default function App() {
                     data={standard.data}
                     loading={standard.loading}
                     error={standard.error}
-                    search={changesSearch}
+                    search={search}
                     onLink={handleMarkdownAppLink}
                 />
             </>) : tab === "changelog" ? (<>
@@ -4559,14 +4709,12 @@ export default function App() {
                         tiers={tierOptions}
                         showSockets={showSockets}
                         showUber={tab === "uniques"}
+                        bossOptions={bossDrops.data}
                         showHellforged={tab === "uniques"}
                         typePlaceholder={typePlaceholder}
                         searchInputRef={searchInputRef}
                         showType={tab !== "fatecards"}
                         showTier={tab !== "runewords" && tab !== "sacreds" && tab !== "fatecards"}
-                        showHighlight={tab === "uniques" || tab === "runewords" || tab === "weapons" || tab === "armors"}
-                        highlightOnly={highlightOnly}
-                        setHighlightOnly={setHighlightOnly}
                         showRuneCount={tab === "runewords"}
                         runeCountValue={runeCountValue}
                         setRuneCountValue={setRuneCountValue}
@@ -4644,30 +4792,39 @@ export default function App() {
                     countLabel={countLabel}
                     items={filtered}
                     activeIndex={activeIndex}
-                    setActiveIndex={setActiveIndex}
+                    selectItem={selectItem}
+                    itemUrl={itemUrl}
                     subLabel={subLabel}
                     tinyLabel={tinyLabel}
                 />
 
                 <TooltipShell>
-                    {tab === "weapons" && (<WeaponTooltip
+                    {tab === "weapons" && (<WeaponTooltip copyLink={copyLink}
                         w={activeItem}
-                        onGoCode={jumpToCode}
-                        onGoUnique={jumpToUnique}
+                        tierLink={tierLink}
+                        uniqueLink={uniqueLink}
+                        onLink={handleMarkdownAppLink}
                     />)}
 
-                    {tab === "runewords" && <RunewordTooltip rw={activeItem} onGoSacred={jumpToSacred}
+                    {tab === "runewords" && <RunewordTooltip copyLink={copyLink} rw={activeItem} sacredLink={sacredLink}
                                                              onLink={handleMarkdownAppLink}/>}
 
-                    {tab === "armors" && (<ArmorTooltip
+                    {tab === "armors" && (<ArmorTooltip copyLink={copyLink}
                         a={activeItem}
-                        onGoCode={jumpToCode}
-                        onGoUnique={jumpToUnique}
+                        tierLink={tierLink}
+                        uniqueLink={uniqueLink}
+                        onLink={handleMarkdownAppLink}
                     />)}
-                    {tab === "uniques" && <UniqueTooltip u={activeItem} onLink={handleMarkdownAppLink}
+                    {(tab === "weapons" || tab === "armors") && activeItem?.code && (
+                        <SetItemsPanel items={sets.data.filter(piece => piece.code === activeItem.code)}
+                                       setItemLink={setItemLink}/>
+                    )}
+                    {tab === "sets" && <SetItemTooltip copyLink={copyLink} item={activeItem} members={setMembers}
+                                                       setItemLink={setItemLink} onLink={handleMarkdownAppLink}/>}
+                    {tab === "uniques" && <UniqueTooltip copyLink={copyLink} u={activeItem} onLink={handleMarkdownAppLink}
                                                          openDropCalculator={openDropCalculator}/>}
-                    {tab === "sacreds" && <SacredTooltip s={activeItem} onLink={handleMarkdownAppLink}/>}
-                    {tab === "fatecards" && (<FateCardTooltip card={activeItem}/>
+                    {tab === "sacreds" && <SacredTooltip copyLink={copyLink} s={activeItem} onLink={handleMarkdownAppLink}/>}
+                    {tab === "fatecards" && (<FateCardTooltip copyLink={copyLink} card={activeItem}/>
                     )}
                 </TooltipShell>
             </>)}

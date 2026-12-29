@@ -1,5 +1,33 @@
 [
   {
+    "id": "2.0.0",
+    "title": "v2.0.0",
+    "text": [
+      "- Changed how switching tabs and items works - you can now use the back and forward buttons in your browser to go back and forth between them",
+      "- Added ability to link to a specific item - click the link icon next to the item name in the tooltip to copy the link",
+      "- You can now open tabs and items in a new browser tab",
+      "- Added tab Set Items - you can click on other items belonging to the same set to see their stats and set bonuses",
+      "- Added links to set items in weapon and armor tooltips",
+      "- Added tab Boss Drops - you can now see what each boss drops on Normal and Uber Pinnacle and what the drop chances are",
+      "- Added ability to filter uniques by boss and difficulty",
+      "- Secret items will only display in Boss Drops - you can see how many of them can drop on each difficulty",
+      "- Added variant names for Screams of the Dessicated in Uniques and Boss Drops - you can also search for them in the Uniques tab",
+      "- Added auto-magic modifiers to weapons and armors - unique and set items will also display the modifiers they inherit from the base item",
+      "- If an item can roll different auto-magic modifiers, you can change the affix level to see the occurrence chance for each of them",
+      "- If an item rolls random modifiers, it will now display how many it rolls, all possible modifiers and their occurrence chances",
+      "- Removed random modifier pool names and roll counts from the item list - you can still see them in the tooltip",
+      "- Changed the Corruptions tab - it now displays corruption chances for each item type and quality",
+      "- Fixed occurrence chances for unique items",
+      "- Fixed a bug that displayed the wrong skill level for skills cast on attack critical hit",
+      "- Fixed missing descriptions for modifiers that cause enemies to explode on kill",
+      "- Changed the filters for rings and amulets - you no longer have to select each base type separately",
+      "- Removed the SoE Exclusive filter and the orange asterisk next to item names",
+      "- Fixed missing icons for new ring, amulet and mythical jewel types",
+      "- Added 6 missing ascendancies and updated the rest - all 20 ascendancies now display their bonuses based on the in-game descriptions",
+      "- Changed the top bar to match the Armory and added a new logo for The Archivist"
+    ]
+  },
+  {
     "id": "1.2.1",
     "title": "v1.2.1",
     "text": [
