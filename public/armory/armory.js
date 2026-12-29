@@ -323,7 +323,6 @@ function notes() {
       ['Strength', 'Energy', 'Dexterity', 'Vitality'].map((k, i) => row(k, build.stats[i] || 0)).join(''),
   )
 }
-$('#notes').onclick = notes
 $('#open').onclick = () => {
   dialog(
     title('Import Save') +
@@ -370,7 +369,7 @@ function shareDialog(hash) {
   const canShorten = linkService && hash.length <= 8192
   dialog(
     title('Share Build') +
-      `<p>Anyone with the link can see ${esc(build.name)}’s stats, skills, gear and inventory. Your save file, stash and cube contents stay private.</p>
+      `<p>Send this link to allow other people to view this character.</p>
       <input id="url" aria-label="Build URL" readonly>
       <button id="copy" class="wide gold">Copy Link</button>
       <p role="status" id="copyStatus"></p>
@@ -391,7 +390,7 @@ function shareDialog(hash) {
     status.textContent = ''
     if (shorten && short) {
       shorten.textContent = compact ? 'Show Full Link' : 'Show Short Link'
-      notice.textContent = 'This snapshot is stored on Cloudflare. Anyone with the short link can open it.'
+      notice.textContent = 'This snapshot is stored on Cloudflare.'
     }
   }
   display(full)
