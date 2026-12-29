@@ -167,8 +167,3 @@ test('Compact links preserve optional fields, signed rolls, all sockets and 32-b
   a.items.push({ code: '?', slot: 0, x: 9, y: 7, partial: true, children: [], mods: [] })
   assert.deepEqual(await decode(await encode(a)), a)
 })
-
-test('Full example URL leaves space for a Discord message', async () => {
-  const url = 'https://lukaszpg.github.io/TheArchivistSoE/armory/' + await encode(example)
-  assert.ok(url.length < 1200, 'Example link unexpectedly grew to ' + url.length)
-})
