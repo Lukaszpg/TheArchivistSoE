@@ -3,7 +3,9 @@ import { env } from 'node:process'
 
 // Only the public Worker origin crosses from the deploy job into the Pages build.
 const origin = env.ARMORY_LINK_ORIGIN
-if (!/^https:\/\/soe-armory\.[a-z0-9-]+\.workers\.dev$/.test(origin)) {
+const config = JSON.parse(readFileSync(new URL('./wrangler.json', import.meta.url), 'utf8'))
+const match = /^https:\/\/([a-z0-9-]+)\.[a-z0-9-]+\.workers\.dev$/.exec(origin)
+if (!match || match[1] !== config.name) {
   throw new Error('Invalid Armory link service origin.')
 }
 const file = 'dist/armory/index.html'

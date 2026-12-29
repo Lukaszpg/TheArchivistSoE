@@ -7,8 +7,8 @@ import { encode, decode } from '../public/armory/save.js'
 import worker from './index.js'
 
 const origin = 'https://lukaszpg.github.io'
-const service = 'https://soe-armory.example'
 const config = JSON.parse(readFileSync('wrangler.json', 'utf8'))
+const service = `https://${config.name}.example`
 const { name, ...limits } = config.ratelimits[0]
 const headers = { Origin: origin, 'Content-Type': 'text/plain;charset=UTF-8' }
 const hash = await encode(example)
