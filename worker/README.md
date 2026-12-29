@@ -6,7 +6,7 @@ The Armory stays on GitHub Pages. Full links work offline after the page loads. 
 
 1. Set the repository Actions secrets `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN`. Scope the token to the intended account with Workers Scripts and D1 edit access. Never put the token in a config file or client build.
 2. Use an account with a registered workers.dev subdomain. If the account has none, choose one in **Workers & Pages**. The workflow never changes the account subdomain.
-3. Merge to `main` or run **Deploy static content to Pages** on `main`. The `links` job tests the bundle, looks up or creates `soe-armory-links`, applies the idempotent schema and deploys `soe-armory`. An existing Worker with different bindings stops this job.
+3. Merge to `main` or run **Deploy static content to Pages** on `main`. The `links` job tests the bundle, looks up or creates `soe-armory-links`, applies the idempotent schema and deploys `armory`. With the `sanctuaryofexile` subdomain, short links use `https://armory.sanctuaryofexile.workers.dev/<code>`. An existing Worker with different bindings stops this job.
 4. Only the public service origin is passed to the Pages job. It adds that exact origin to the Armory connection policy and enables the short-link button. If the links job fails, Pages still publishes with full links. Fix the issue and rerun the workflow.
 5. On the published example build choose **Share Build → Create Short Link → Copy Short Link** and open the result in a new tab. Repeating the request for the same snapshot should return the same URL.
 
