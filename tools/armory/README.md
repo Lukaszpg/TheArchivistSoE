@@ -1,6 +1,6 @@
 # Sanctuary of Exile Armory
 
-The existing Vite build copies `public/armory/` into `dist/armory/`. The wiki footer links to this directory using the configured base URL. The Pages workflow publishes on pushes to main. The Armory can run entirely on GitHub Pages with full links. The optional [Cloudflare Worker](../../worker/README.md) provides short links.
+Vite copies `public/armory/` into `dist/armory/`. The postbuild script gives the Armory's scripts, styles and artwork a shared version in their URLs so browsers fetch matching files when the page changes. The wiki footer links to this directory using the configured base URL. The Pages workflow publishes on pushes to main. The Armory can run entirely on GitHub Pages with full links. The optional [Cloudflare Worker](../../worker/README.md) provides short links.
 
 ## Use
 

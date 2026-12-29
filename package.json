@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "postbuild": "node tools/armory/version-assets.mjs",
     "lint": "eslint .",
     "preview": "vite preview"
   },
