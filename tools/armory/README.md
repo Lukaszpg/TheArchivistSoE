@@ -1,6 +1,6 @@
 # Sanctuary of Exile Armory
 
-The existing Vite build copies `public/armory/` into `dist/armory/`. The wiki footer links to this directory using the configured base URL. The existing Pages workflow publishes on pushes to main. No additional services or build steps are needed.
+The existing Vite build copies `public/armory/` into `dist/armory/`. The wiki footer links to this directory using the configured base URL. The Pages workflow publishes on pushes to main. The Armory can run entirely on GitHub Pages with full links. The optional [Cloudflare Worker](../../worker/README.md) provides short links.
 
 ## Use
 
@@ -10,7 +10,9 @@ Run `npm ci`, then `npm run build` and `npm run preview`. Open the wiki and foll
 2. Select a skill tree or weapon set. Hover, focus or tap an item or skill to inspect it. Click to keep long tooltips open. Escape closes them.
 3. Choose **Share Build** and **Copy Link**. The link captures the current weapon set and opens the tree with the most hard points. Send the complete URL including the fragment. The dialog counts the full link against Discord’s 2,000-character limit. If it exceeds that limit, **Save Link as .txt** provides the same URL for sharing as an attachment.
 
-The browser reads the file locally. New links use a compact binary snapshot (`#v2.`) with variable-length integers and fields grouped by column before DEFLATE and base64url encoding. The reader also accepts original JSON links (`#v1.`). Re-share an older build to get a compact link. Anyone with the URL can read or edit its contents. It does not establish ownership or validate a build. No database or save upload is involved. The name, class, hardcore flag, difficulty, resistance scroll count, saved attributes, assigned points, equipment, sockets and inventory travel with the link. Stash items, gold, cube contents, belt consumables, corpses, mercenary, item fingerprints and the original file are omitted.
+The browser reads the file locally. New links use a compact binary snapshot (`#v2.`) with variable-length integers and fields grouped by column before DEFLATE and base64url encoding. The reader also accepts original JSON links (`#v1.`). Re-share an older build to get a compact link. Anyone with the URL can read or edit its contents. It does not establish ownership or validate a build. Copying this full link requires no upload. The name, class, hardcore flag, difficulty, resistance scroll count, saved attributes, assigned points, equipment, sockets and inventory travel with the link. Stash items, gold, cube contents, belt consumables, corpses, mercenary, item fingerprints and the original file are omitted.
+
+When enabled, **Create Short Link** sends only the compressed snapshot to Cloudflare for storage with no automatic expiry. **Copy Short Link** copies a URL that redirects back to this Armory. The full link remains available independently of Cloudflare. Old links can be re-shared using the current format.
 
 ## Scope
 

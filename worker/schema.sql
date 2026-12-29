@@ -1,0 +1,6 @@
+CREATE TABLE IF NOT EXISTS builds (
+  code TEXT PRIMARY KEY NOT NULL,
+  digest TEXT NOT NULL UNIQUE,
+  snapshot TEXT NOT NULL,
+  created_at INTEGER NOT NULL DEFAULT (unixepoch())
+);

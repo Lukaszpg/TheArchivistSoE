@@ -365,44 +365,98 @@ window.addEventListener('drop', (e) => {
   load(e.dataTransfer.files[0])
 })
 const discordLimit = 2000
+const linkService = document.querySelector('meta[name="armory-links"]')?.content
+function shareDialog(hash) {
+  const full = location.origin + location.pathname + hash
+  const canShorten = linkService && hash.length <= 8192
+  dialog(
+    title('Share Build') +
+      `<p>Anyone with the link can see ${esc(build.name)}’s stats, skills, gear and inventory. Your save file, stash and cube contents stay private.</p>
+      <input id="url" aria-label="Build URL" readonly>
+      <button id="copy" class="wide gold">Copy Link</button>
+      <p role="status" id="copyStatus"></p>
+      <button id="saveLink" class="wide" hidden>Save Link as .txt</button>
+      ${canShorten ? `<button id="shorten" class="wide">Create Short Link</button>
+        <p id="storageNotice">Creating a short link stores this build on Cloudflare with no expiry. Copy the full link above to share without uploading.</p>` : ''}`,
+  )
+  const input = $('#url')
+  const copy = $('#copy')
+  const status = $('#copyStatus')
+  const save = $('#saveLink')
+  const shorten = $('#shorten')
+  const notice = $('#storageNotice')
+  const filename = 'SoE-Armory-' + build.name + '.txt'
+  let short
+  function display(url) {
+    input.value = url
+    input.scrollLeft = 0
+    const compact = url !== full
+    const remaining = discordLimit - url.length
+    copy.textContent = compact ? 'Copy Short Link' : 'Copy Link'
+    status.textContent = remaining >= 0
+      ? `${num(url.length)} characters · ${num(remaining)} left in a Discord message`
+      : 'This link exceeds Discord’s 2,000-character limit. You can attach it as a text file.'
+    save.hidden = remaining >= 0
+    if (shorten && short) {
+      shorten.textContent = compact ? 'Show Full Link' : 'Show Short Link'
+      notice.textContent = 'This snapshot is stored on Cloudflare. Anyone with the short link can open it.'
+    }
+  }
+  display(full)
+  input.onclick = () => input.select()
+  save.onclick = () => {
+    const link = document.createElement('a')
+    link.href = URL.createObjectURL(new Blob([full], { type: 'text/plain' }))
+    link.download = filename
+    link.click()
+    setTimeout(() => URL.revokeObjectURL(link.href), 30000)
+  }
+  copy.onclick = async () => {
+    const url = input.value
+    try {
+      await navigator.clipboard.writeText(url)
+      if (input.value === url) copy.textContent = 'Link Copied'
+    } catch {
+      input.select()
+      status.textContent = 'Copy the selected link using your device’s Copy command.'
+    }
+  }
+  if (!shorten) return
+  shorten.onclick = async () => {
+    if (short) return display(input.value === full ? short : full)
+    shorten.disabled = true
+    shorten.textContent = 'Creating Link…'
+    try {
+      const response = await fetch(linkService + '/builds', {
+        method: 'POST',
+        body: hash,
+        credentials: 'omit',
+        redirect: 'error',
+        signal: AbortSignal.timeout(10000),
+      })
+      if (response.status === 429) {
+        status.textContent = 'Please wait a minute or copy the full link now.'
+        return
+      }
+      if (!response.ok) throw new Error()
+      const { code } = await response.json()
+      if (typeof code !== 'string' || !/^[a-f0-9]{20}$/.test(code)) throw new Error()
+      short = linkService + '/' + code
+      display(short)
+    } catch {
+      status.textContent = 'Short links are unavailable. You can still copy the full link.'
+    } finally {
+      shorten.disabled = false
+      if (!short) shorten.textContent = 'Retry Short Link'
+    }
+  }
+}
 $('#share').onclick = async () => {
   if (!build) return
   const token = revision
   try {
-    const url = location.origin + location.pathname + (await encode(build))
-    if (token !== revision) return
-    const remaining = discordLimit - url.length
-    const hint = remaining >= 0
-      ? `${url.length.toLocaleString('en-US')} characters · ${remaining.toLocaleString('en-US')} left in a Discord message`
-      : 'This link exceeds Discord’s 2,000-character limit. Save the link and attach the text file instead.'
-    dialog(
-      title('Share Build') +
-        `<p>Anyone with this link can view ${esc(build.name)}’s name, stats, skills, equipped gear and inventory. The original save, stash and cube contents stay private.</p>
-      <input id="url" aria-label="Build URL" readonly>
-      <button id="copy" class="wide gold">Copy Link</button>
-      <p role="status" id="copyStatus">${hint}</p>
-      ${remaining < 0 ? '<button id="saveLink" class="wide">Save Link as .txt</button>' : ''}`,
-    )
-    if (remaining < 0) {
-      $('#saveLink').onclick = () => {
-        const link = document.createElement('a')
-        link.href = URL.createObjectURL(new Blob([url], { type: 'text/plain' }))
-        link.download = 'SoE-Armory-' + build.name + '.txt'
-        link.click()
-        setTimeout(() => URL.revokeObjectURL(link.href), 30000)
-      }
-    }
-    $('#url').value = url
-    $('#url').onclick = (e) => e.target.select()
-    $('#copy').onclick = async () => {
-      try {
-        await navigator.clipboard.writeText(url)
-        $('#copy').textContent = 'Link Copied'
-      } catch {
-        $('#url').select()
-        $('#copyStatus').textContent = 'Copy the selected link using your device’s Copy command.'
-      }
-    }
+    const hash = await encode(build)
+    if (token === revision) shareDialog(hash)
   } catch {
     message('Could not generate the link. Try a current browser with compression support.')
   }
