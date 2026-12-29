@@ -8,9 +8,9 @@ Run `npm ci`, then `npm run build` and `npm run preview`. Open the wiki and foll
 
 1. Choose **Import Save** or drop a classic standard-mode SoE character onto the page. Aelith is a fictional example.
 2. Select a skill tree or weapon set. Hover, focus or tap an item or skill to inspect it. Click to keep long tooltips open. Escape closes them.
-3. Choose **Share Build** and **Copy Link**. The link captures the current weapon set and opens the tree with the most hard points. Send the complete URL including the fragment. Some chat services truncate long messages.
+3. Choose **Share Build** and **Copy Link**. The link captures the current weapon set and opens the tree with the most hard points. Send the complete URL including the fragment. The dialog counts the full link against Discord’s 2,000-character limit. If it exceeds that limit, **Save Link as .txt** provides the same URL for sharing as an attachment.
 
-The browser reads the file locally. The fragment contains a versioned, deflated, base64url-encoded snapshot. Anyone with the URL can read or edit its contents. It does not establish ownership or validate a build. No database or save upload is involved. The name, class, hardcore flag, difficulty, resistance scroll count, saved attributes, assigned points, equipment, sockets and inventory travel with the link. Stash items, gold, cube contents, belt consumables, corpses, mercenary, item fingerprints and the original file are omitted.
+The browser reads the file locally. New links use a compact binary snapshot (`#v2.`) with variable-length integers and fields grouped by column before DEFLATE and base64url encoding. The reader also accepts original JSON links (`#v1.`). Re-share an older build to get a compact link. Anyone with the URL can read or edit its contents. It does not establish ownership or validate a build. No database or save upload is involved. The name, class, hardcore flag, difficulty, resistance scroll count, saved attributes, assigned points, equipment, sockets and inventory travel with the link. Stash items, gold, cube contents, belt consumables, corpses, mercenary, item fingerprints and the original file are omitted.
 
 ## Scope
 

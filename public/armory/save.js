@@ -1,4 +1,5 @@
 import D from './data.js'
+import { pack, unpack } from './snapshot.js'
 D.stats[582] = ['legacy_skill_levels', 10, 0, 0, 0, 1, 'to Skill Levels (legacy)']
 
 function check(test, why = 'Invalid or incomplete Armory data.') {
@@ -132,7 +133,10 @@ function items(b, start, width) {
       page = bits.read(3)
     const code = String.fromCharCode(bits.read(8), bits.read(8), bits.read(8), bits.read(8)).trim()
     const ear = !!(b[offset + 4] & 1)
-    const children = ear ? 0 : bits.read(3)
+    // Simple records (including Mephisto’s Soulstone) have no socket
+    // children. Their trailing bits need not be zero.
+    const simple = !!(b[offset + 4] & 0x20)
+    const children = ear || simple ? 0 : bits.read(3)
     check(nested ? loc === 6 : loc !== 6)
     let item
     const layouts =
@@ -303,13 +307,12 @@ async function transform(bytes, stream) {
 }
 
 export async function encode(a) {
-  const bytes = await transform(
-    new TextEncoder().encode(JSON.stringify(validate(a))),
-    new CompressionStream('deflate'),
-  )
+  const raw = pack(validate(a))
+  check(raw.length <= 262144, 'Build is too large to share in a URL.')
+  const bytes = await transform(raw, new CompressionStream('deflate'))
   check(bytes.length < 48000, 'Build is too large to share in a URL.')
   return (
-    '#v1.' +
+    '#v2.' +
     btoa(String.fromCharCode(...bytes))
       .replaceAll('+', '-')
       .replaceAll('/', '_')
@@ -317,10 +320,10 @@ export async function encode(a) {
   )
 }
 export async function decode(hash) {
-  check(/^#v1\.[a-zA-Z0-9_-]{1,64000}$/.test(hash))
+  check(/^#v[12]\.[a-zA-Z0-9_-]{1,64000}$/.test(hash))
   const bytes = Uint8Array.from(atob(hash.slice(4).replaceAll('-', '+').replaceAll('_', '/')), (c) =>
     c.charCodeAt(0),
   )
-  const json = await transform(bytes, new DecompressionStream('deflate'))
-  return validate(JSON.parse(new TextDecoder().decode(json)))
+  const raw = await transform(bytes, new DecompressionStream('deflate'))
+  return validate(hash.startsWith('#v2.') ? unpack(raw) : JSON.parse(new TextDecoder().decode(raw)))
 }

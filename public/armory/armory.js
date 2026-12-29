@@ -364,19 +364,34 @@ window.addEventListener('drop', (e) => {
   $('#drop').hidden = true
   load(e.dataTransfer.files[0])
 })
+const discordLimit = 2000
 $('#share').onclick = async () => {
   if (!build) return
   const token = revision
   try {
     const url = location.origin + location.pathname + (await encode(build))
     if (token !== revision) return
+    const remaining = discordLimit - url.length
+    const hint = remaining >= 0
+      ? `${url.length.toLocaleString('en-US')} characters · ${remaining.toLocaleString('en-US')} left in a Discord message`
+      : 'This link exceeds Discord’s 2,000-character limit. Save the link and attach the text file instead.'
     dialog(
       title('Share Build') +
         `<p>Anyone with this link can view ${esc(build.name)}’s name, stats, skills, equipped gear and inventory. The original save, stash and cube contents stay private.</p>
       <input id="url" aria-label="Build URL" readonly>
       <button id="copy" class="wide gold">Copy Link</button>
-      <p role="status" id="copyStatus">${url.length > 2000 ? 'Long link. Check that your messaging app keeps the full URL.' : 'The link opens this snapshot directly.'}</p>`,
+      <p role="status" id="copyStatus">${hint}</p>
+      ${remaining < 0 ? '<button id="saveLink" class="wide">Save Link as .txt</button>' : ''}`,
     )
+    if (remaining < 0) {
+      $('#saveLink').onclick = () => {
+        const link = document.createElement('a')
+        link.href = URL.createObjectURL(new Blob([url], { type: 'text/plain' }))
+        link.download = 'SoE-Armory-' + build.name + '.txt'
+        link.click()
+        setTimeout(() => URL.revokeObjectURL(link.href), 30000)
+      }
+    }
     $('#url').value = url
     $('#url').onclick = (e) => e.target.select()
     $('#copy').onclick = async () => {
