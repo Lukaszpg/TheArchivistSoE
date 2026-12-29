@@ -68,7 +68,6 @@ header {
 .top,
 .actions,
 .actions button,
-footer,
 .switch,
 .row,
 .mobile {
@@ -746,7 +745,7 @@ footer {
   padding: 17px 0 24px;
   font-size: 14px;
   color: var(--muted);
-  justify-content: space-between;
+  text-align: center;
   border-top: 1px solid var(--panel-border);
 }
 #status {
@@ -1006,9 +1005,6 @@ h4 {
   }
   footer {
     font-size: 12px;
-  }
-  footer a {
-    font-size: 11px;
   }
   .storage {
     margin-top: 0;

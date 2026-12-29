@@ -323,7 +323,6 @@ function notes() {
       ['Strength', 'Energy', 'Dexterity', 'Vitality'].map((k, i) => row(k, build.stats[i] || 0)).join(''),
   )
 }
-$('#notes').onclick = notes
 $('#open').onclick = () => {
   dialog(
     title('Import Save') +
@@ -364,53 +363,38 @@ window.addEventListener('drop', (e) => {
   $('#drop').hidden = true
   load(e.dataTransfer.files[0])
 })
-const discordLimit = 2000
 const linkService = document.querySelector('meta[name="armory-links"]')?.content
 function shareDialog(hash) {
   const full = location.origin + location.pathname + hash
   const canShorten = linkService && hash.length <= 8192
   dialog(
     title('Share Build') +
-      `<p>Anyone with the link can see ${esc(build.name)}’s stats, skills, gear and inventory. Your save file, stash and cube contents stay private.</p>
+      `<p>Send this link to allow other people to view this character.</p>
       <input id="url" aria-label="Build URL" readonly>
       <button id="copy" class="wide gold">Copy Link</button>
       <p role="status" id="copyStatus"></p>
-      <button id="saveLink" class="wide" hidden>Save Link as .txt</button>
       ${canShorten ? `<button id="shorten" class="wide">Create Short Link</button>
         <p id="storageNotice">Creating a short link stores this build on Cloudflare with no expiry. Copy the full link above to share without uploading.</p>` : ''}`,
   )
   const input = $('#url')
   const copy = $('#copy')
   const status = $('#copyStatus')
-  const save = $('#saveLink')
   const shorten = $('#shorten')
   const notice = $('#storageNotice')
-  const filename = 'SoE-Armory-' + build.name + '.txt'
   let short
   function display(url) {
     input.value = url
     input.scrollLeft = 0
     const compact = url !== full
-    const remaining = discordLimit - url.length
     copy.textContent = compact ? 'Copy Short Link' : 'Copy Link'
-    status.textContent = remaining >= 0
-      ? `${num(url.length)} characters · ${num(remaining)} left in a Discord message`
-      : 'This link exceeds Discord’s 2,000-character limit. You can attach it as a text file.'
-    save.hidden = remaining >= 0
+    status.textContent = ''
     if (shorten && short) {
       shorten.textContent = compact ? 'Show Full Link' : 'Show Short Link'
-      notice.textContent = 'This snapshot is stored on Cloudflare. Anyone with the short link can open it.'
+      notice.textContent = 'This snapshot is stored on Cloudflare.'
     }
   }
   display(full)
   input.onclick = () => input.select()
-  save.onclick = () => {
-    const link = document.createElement('a')
-    link.href = URL.createObjectURL(new Blob([full], { type: 'text/plain' }))
-    link.download = filename
-    link.click()
-    setTimeout(() => URL.revokeObjectURL(link.href), 30000)
-  }
   copy.onclick = async () => {
     const url = input.value
     try {
