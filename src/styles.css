@@ -1132,6 +1132,7 @@ button.btn {
     table-layout: fixed;
 }
 
+.anointmentsTable thead th,
 .corruptionsTable thead th {
     background: #211c14;
     color: var(--c-gold);
@@ -1148,6 +1149,7 @@ button.btn {
     color: var(--c-gold);
 }
 
+.anointmentsTable tbody tr:hover,
 .corruptionsTable tbody tr:hover {
     background: rgba(180, 130, 45, 0.1);
 }
@@ -1417,6 +1419,57 @@ button.btn {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(82px, 1fr));
     gap: 8px;
+}
+
+.runeGrid.emotionGrid {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 245px), 1fr));
+}
+
+.emotionGrid .runeChip {
+    text-align: left;
+    justify-content: flex-start;
+}
+
+.emotionIngredient {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.emotionIcon {
+    width: 28px;
+    height: 28px;
+    flex: none;
+    image-rendering: pixelated;
+}
+
+.anointmentsTable :is(th, td):first-child {
+    width: 14%;
+}
+
+.anointmentsTable :is(th, td):last-child {
+    width: 40%;
+}
+
+.anointmentsTable td {
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 600px) {
+    .runeGrid.emotionGrid {
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 165px), 1fr));
+    }
+
+    .emotionGrid .runeChip, .anointmentsTable :is(th, td) {
+        font-size: 13px;
+        padding: 6px 4px;
+        overflow-wrap: anywhere;
+    }
+
+    .anointmentsTable :is(th, td):first-child {
+        width: 20%;
+    }
 }
 
 .runeChip {

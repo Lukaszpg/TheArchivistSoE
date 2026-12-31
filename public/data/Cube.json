@@ -9,36 +9,16 @@
     ]
   },
   {
-    "id": "hellfire-torch-desecration",
-    "title": "Hellfire torch desecration",
-    "text": [
-      "- Lucion has 25% chance to drop `Desecration Orb`",
-      "- Desecration Orb can be used to desecrate your [Hellfire Torch](app:uniques:Hellfire Torch)",
-      "- There is 45% chance that your [Hellfire Torch](app:uniques:Hellfire Torch) will be destroyed to Hellfire Ashes",
-      "- All modifiers have equal weighting",
-      "- Demonic Cube can be used to remove the desecration status",
-      "- Possible mods:",
-      "  - +1 to All Skills",
-      "  - +1 to Attack Projectiles",
-      "  - +1 to Spell Projectiles",
-      "  - +1 to Attack Strikes",
-      "  - +[30-40]% Enhanced Damage",
-      "  - Cannot Be Frozen",
-      "  - +2% to ALL Maximum Resistances",
-      "  - All Resistances +[7-10]",
-      "  - Poison Length Reduced by 50%"
-    ]
-  },
-  {
     "id": "mythic-orb-recipes",
     "title": "Mythic Orb recipes",
     "text": [
       "- `White/Superior/Magic/Rare normal/exceptional tier item` + `Mythic Orb` = `Unique item on that base`",
       "- `Magic Grand Charm` + `Mythic Orb` = `Gheed's Fortune`",
       "- Result item will always be non-ethereal, even if the input item was ethereal",
-      "- Rings and amulets honor the rarity of the resulting unique item (please refer to `Occurence Chance` in `Uniques` tab)",
-      "- Rings can result in: Nagelring, Manald Heal, Raven Frost, Dwarf Star, Carrion Wind",
-      "- Amulets can result in: Nokozan Relic, The Cat's Eye, The Mahim Oak Curio, Saracen's Chance, Crescent Moon, The Eye of Etlich, Atma's Scarab"
+      "- Magic and rare rings and amulets:",
+      "  - You can roll any non-boss unique ring or amulet, regardless of the base you used",
+      "  - The higher the ilvl of the ring or amulet you use, the higher the chance to receive a unique",
+      "  - If you fail the roll, you will receive a rare ring or amulet"
     ]
   },
   {
@@ -47,13 +27,12 @@
     "text": [
       "- `White/Superior/Magic/Rare elite tier item` + `Divine Orb` = `Unique item on that base`",
       "- `5x Jewel Fragment` + `Divine Orb` = `Random unique regular jewel`",
-      "- `Magic/Rare Mythical Jewel` + `Divine Orb` = `Random unique mythical jewel`",
+      "- `Magic/Rare Mythical Jewel` + `Divine Orb` = `Random unique Mythical Jewel of the same type`",
       "- `Magic Ornate Charm` + `3x Divine Orb` = `Random unique ornate charm`",
       "- Result item will always be non-ethereal, even if the input item was ethereal",
-      "- Rings and amulets honor the rarity of the resulting unique item (please refer to `Occurence Chance` in `Uniques` tab)",
-      "- Rings can result in: The Stone of Jordan, Bul Katho's Wedding Band, Nature's Peace, Constricting Loop, Wisp Projector, Deaths Poise",
-      "- Amulets can result in: The Rising Sun, Highlord's Wrath, Mara's Kaleidoscope, Seraph's Hymn, Metalgrid, Defiance of Destiny, Astramentis",
-      "- You can now create Armageddon Blade in Cube - the recipe is `Phase Blade` + `5x Divine Orb` = `Armageddon Blade`"
+      "- You can now create Armageddon Blade in Cube - the recipe is `Phase Blade` + `5x Divine Orb` = `Armageddon Blade`",
+      "- Magic and rare rings and amulets:",
+      "  - You will always receive a unique ring or amulet on the base you used. The resulting item will always have ilvl 99"
     ]
   },
   {
@@ -92,10 +71,14 @@
     "id": "mythic-recipes",
     "title": "Mythical Jewel recipes",
     "text": [
-      "- `Regular/Mythic Magic jewel` + `Jeweller's Prism` = `Rare Regular/Mythic jewel`",
-      " - Magic/Rare Mythical Jewels can be re-rolled with `3x perfect gem`. Preserves the item level",
-      " - DO NOT USE PERFECT SKULL TO RE-ROLL, AS THIS WILL LOWER THE ILVL OF THE ITEM. IT IS HARDCODED BEHAVIOUR AND CANNOT BE CHANGED",
-      " - `Magic/Rare Mythical Jewel` + `Key` = `5 Jewel Fragments` - Works with up to 10 jewels at one time"
+      "- `Magic Jewel` or `Magic Mythical Jewel` + `1x Orb of Alchemy` = Rare jewel of the same type",
+      "- `Magic Mythical Jewel` + `3x Perfect Gem` = Re-rolled Magic Mythical Jewel",
+      "- Please mind that you can only re-roll a rare Mythical Jewel with a `Chaos Orb`",
+      "- `1x Mythical Pyrope` + `1x Mythical Zircon` + `1x Mythical Nephrite` = `1x Mythical Onyx`",
+      "  - All three jewels have to be of the same rarity, eg. all magic or all rare",
+      "- Cube a `Mythical Onyx` with `1x Divine Orb` for a chance to obtain a unique jewel granting an aura",
+      "- Please mind that using a Perfect Skull to re-roll a jewel will lower its ilvl",
+      "- `Magic/Rare Mythical Jewel` + `1x Key` = `5x Jewel Fragment`. You can disenchant up to 10 jewels at a time"
     ]
   },
   {
@@ -110,7 +93,9 @@
       "- `Jewel Fragment` + `Perfect Emerald` + `Ort Rune` = `Safety Crafting Infusion`",
       "- `Jewel Fragment` + `Perfect Skull` + `Shael Rune` = `Vampiric Crafting Infusion`",
       "- `Jewel Fragment` + `Perfect Topaz` + `Hel Rune` = `Bountiful Crafting Infusion`",
-      "- `Jewel Fragment` + `Perfect Diamond` + `Dol Rune` = `Brilliant Crafting Infusion`"
+      "- `Jewel Fragment` + `Perfect Diamond` + `Dol Rune` = `Brilliant Crafting Infusion`",
+      "- Vampiric helmets now roll 35-50% Increased Melee Critical Strike Chance and Vampiric gloves roll 25-35%",
+      "- Blood helmets now roll 25-35% Increased Projectile Attack Critical Strike Chance"
     ]
   },
   {
@@ -130,14 +115,6 @@
       "- Larzuk PuzzleBox will now give up to maximum number of sockets on base",
       "- Rerolling number of sockets with above will DESTROY the contents",
       "- Larzuk Puzzlebox can now be used on boots"
-    ]
-  },
-  {
-    "id": "cains-wisdom",
-    "title": "Cain's Wisdom recipes",
-    "text": [
-      "- [Cain's Wisdom](app:uniques:Cain's Wisdom) is created by cubing one of each essence of `Suffering`, `Hatred`, `Terror`, `Destruction` and a `Small Magic Charm`",
-      "- Cain's Wisdom can be cubed with [Annihilus](app:uniques:Annihilus) to fuse the two together and transfer the bonus from Cain's to Annihilus"
     ]
   },
   {
@@ -171,7 +148,44 @@
     "id": "corrupted-essences",
     "title": "Corrupted Essences",
     "text": [
-      "1x of Any Perfect Essence + 1x World Stone Shard = 1x Essence of Insanity"
+      "- Cube `1x Any Perfect Essence` with `1x World Stone Shard` to obtain one of the below:",
+      "  - Essence of Insanity - 50%",
+      "  - Essence of Hysteria - 50%"
+    ]
+  },
+  {
+    "id": "liquid-emotions",
+    "title": "Upgrading Liquid Emotions",
+    "text": [
+      "- Cube `3x` of the same Liquid Emotion in stacked form to obtain `1x` of the next tier",
+      "- You can cube anywhere from 3 to 48 at a time, in multiples of 3",
+      "- T13 - Diluted Liquid Ire",
+      "- T12 - Diluted Liquid Guilt",
+      "- T11 - Diluted Liquid Greed",
+      "- T10 - Liquid Paranoia",
+      "- T9 - Liquid Envy",
+      "- T8 - Liquid Disgust",
+      "- T7 - Liquid Despair",
+      "- T6 - Concentrated Liquid Fear",
+      "- T5 - Concentrated Liquid Suffering",
+      "- T4 - Concentrated Liquid Isolation",
+      "- T3 - Potent Liquid Melancholy",
+      "- T2 - Potent Liquid Ferocity",
+      "- T1 - Potent Liquid Hatred"
+    ]
+  },
+  {
+    "id": "anointments",
+    "title": "Ring and amulet anointments",
+    "text": [
+      "- [Heralds of Hatred](app:mapping:Hatred Orbs) drop Liquid Emotions",
+      "- Cube a ring or amulet with exactly 3 Liquid Emotions. Please mind that identical Emotions have to be in stacked form",
+      "- You can only anoint an item once. If you want to change the anointment, you have to re-roll the item with a `Demonic Cube`",
+      "- You cannot re-roll a corrupted item",
+      "- Skill Quality anointments give +5-10% on rings and +10-20% on amulets",
+      "- Eg. anoint both rings and your amulet with Poison Nova to get up to +40% Skill Quality for Poison Nova",
+      "- This will only work if you are playing a class other than Necromancer and the skill is granted or triggered by an item. The anointment itself does not grant Poison Nova",
+      "- Please refer to the [Anointments tab](app:anointments) for all available recipes"
     ]
   }
 ]

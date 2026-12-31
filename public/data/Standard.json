@@ -3,9 +3,9 @@
     "id": "about",
     "title": "About Standard Mode",
     "text": [
-		"- Standard mode is the default way of playing Sanctuary of Exile",
-		"- It features increased drop rates in relation to vanilla Project Diablo 2 aswell as quality of life changes",
-		"- Below you will find changes and new features that were introduced in Standard Mode"
+      "- Standard mode is the default way of playing Sanctuary of Exile",
+      "- It features increased drop rates in relation to vanilla Project Diablo 2 aswell as quality of life changes",
+      "- Below you will find changes and new features that were introduced in Standard Mode"
     ]
   },
   {
@@ -21,22 +21,22 @@
     "title": "General drop rate changes",
     "text": [
       "- Runes are 5 times less likely to downgrade to lower tier during drop generation in Hell LoD content and T1-T3 maps",
-      "- Countness always drops three runes",
-      "- Demonic Cube has increased drop rate - 1:5000 in Normal",
-      "- Demonic Cube has increased drop rate - 1:3000 in Nightmare",
-      "- Demonic Cube has increased drop rate - 1:2500 in Hell",
+      "- Countess always drops three runes",
+      "- Demonic Cube drop rate on Normal is 1:24000",
+      "- Demonic Cube drop rate on Nightmare is 1:12000",
+      "- Demonic Cube drop rate on Hell is 1:4000",
       "- Larzuk Puzzle Piece has increased drop rate - 1:6000 in Normal",
       "- Larzuk Puzzle Piece has increased drop rate - 1:3000 in Nightmare",
       "- Larzuk Puzzle Piece has increased drop rate - 1:1000 in Hell",
-      "- Larzuk Puzzle Box has increased drop rate - 1:12000 in Normal",
-      "- Larzuk Puzzle Box has increased drop rate - 1:6000 in Nightmare",
-      "- Larzuk Puzzle Box has increased drop rate - 1:2000 in Hell",
+      "- Larzuk Puzzle Box drop rate on Normal is 1:16000",
+      "- Larzuk Puzzle Box drop rate on Nightmare is 1:8000",
+      "- Larzuk Puzzle Box drop rate on Hell is 1:4000",
       "- Skeleton Key has increased drop rate - 1:100 000 in Hell",
       "- Horadrim Navigator has increased drop rate - 1:100 000 in Hell",
       "- Horadrim Almanac has increased drop rate - 1:100 000 in Hell",
       "- Lilith Mirror has increased drop rate - 1:500 000 in Hell",
       "- Vial of the Lightsong has increased drop rate - 1:100 000 in Hell",
-      "- WSS in corrupted zones has 1:25 drop rate (from 1:300)",
+      "- WSS in corrupted zones has 1:75 drop rate",
       "- Unique map drop rate from monsters has increased drop rate to 1:36500",
       "- Unique map drop rate from bosses has increased drop rate to 1:3000",
       "- Twisted essence of suffering drop rate from Normal Andariel is 28% (Quest - 35%)",
@@ -52,11 +52,11 @@
       "- Burning Essence of Terror drop rate from Nightmare Diablo is 28% (Quest - 31%)",
       "- Burning Essence of Terror drop rate from Hell Diablo is 28% (Quest - 31%)",
       "- Festering Essence of Destruction drop rate from Hell Baal is 28% (Quest - 31%)",
-      "- Festering Essence of Destruction drop rate from Hell Baal is 28% (Quest - 31%)",
-      "- Festering Essence of Destruction drop rate from Hell Baal is 28% (Quest - 31%)",
-      "- Key of Terror drop rate from Countness and Blood Raven is 29%",
+      "- Key of Terror drop rate from Countess and Blood Raven is 29%",
       "- Key of Hate drop rate from Summoner and Bloodwitch is 31%",
-      "- Key of Destruction drop rate from Nihlathak and Izual is 29%"
+      "- Key of Destruction drop rate from Nihlathak and Izual is 29%",
+      "- Mythic Orb drop rate in campaign has been increased by 33%",
+      "- Mythic Orb, Exalted Orb, Orb of Alchemy and Chaos Orb drop rates on Normal have been increased by 33% in Acts 1-2, 25% in Acts 3-4 and 20% in Act 5"
     ]
   },
   {
@@ -75,10 +75,32 @@
     ]
   },
   {
+    "id": "pinnacle-bosses",
+    "title": "Pinnacle and Uber Pinnacle bosses",
+    "text": [
+      "- You normally have 4 attempts to kill the boss on either difficulty. Please mind that you cannot re-enter the Uber Pinnacle Lazarus fight",
+      "- Each boss drops an Ascendancy Stone Tier 4 only once per character",
+      "- Cube `3x` of the same fragment to obtain the respective Uber Pinnacle key. You can also click the down arrow in the `Ubers` stash tab",
+      "- T3 map bosses have 25% chance to drop 1-4 fragments. On Infernal T3 maps the chance is 50%",
+      "  - Royal Crypts, Demon Road, Skovos Stronghold and Blood Moon - Terror or Resurrection",
+      "  - Arreat Battlefield, Bastion Keep, River of Blood and Kehjistan Marketplace - Decay or Void",
+      "- Final T4 map bosses always drop 6 random fragments",
+      "- Terror Fragment - Diablo Clone",
+      "- Resurrection Fragment - Lazarus",
+      "- Decay Fragment - Lucion",
+      "- Void Fragment - Rathma and Mendeln",
+      "- To fight Lazarus, activate the key near the fountain. Your mercenary cannot join you",
+      "- Lazarus lowers your resistances by 75% on Pinnacle and 95% on Uber Pinnacle",
+      "- Please refer to [Boss Drops](app:bossdrops) for drop rates"
+    ]
+  },
+  {
     "id": "sacred-orb",
     "title": "Sacred Orb",
     "text": [
       "- `Sacred Orb` is a currency that creates an imprint of a Runeword",
+      "- You can no longer corrupt a Sacred item or make a corrupted item Sacred",
+      "- Auras have been moved from Sacreds to unique Mythical Jewels",
       "- Please refer to about tab in [Sacreds tab](app:sacreds) for more information",
       "- `Sacred Orb` code is `sror`"
     ]
@@ -88,6 +110,7 @@
     "title": "Divine Orb",
     "text": [
       "- `Divine Orb` is a currency that allows upgrading `elite` bases to unique item on this base",
+      "- You will always receive a unique ring or amulet on the base you used. The resulting item will always have ilvl 99",
       "- `Divine Orb` drops in: T1-T4 maps, from Uber Ancients, from Lucion Chests, from Shadow of Mendeln map event, from Treasure Fallen",
       "- Please refer to [Cube recipes tab](app:cube:Divine Orb) for more information",
       "- `Divine Orb` code is `dvo`"
@@ -98,6 +121,7 @@
     "title": "Mythic Orb",
     "text": [
       "- `Mythic Orb` is a currency that allows upgrading `normal/exceptional` bases to unique item on this base",
+      "- Please mind that cubing a ring or amulet with a `Mythic Orb` can also result in a rare item",
       "- `Mythic Orb` drops in: Lord of Destruction content, T1-T4 maps, from Lucion Chests, from Shadow of Mendeln map event, from Treasure Fallen",
       "- Please refer to [Cube recipes tab](app:cube:Mythic Orb) for more information",
       "- `Mythic Orb` code is `mfo`"
@@ -129,13 +153,16 @@
     "id": "mythical-jewels",
     "title": "Mythical Jewels",
     "text": [
-      "- Mythical jewels are a new tier of jewels that drop only in maps",
-      "- Mythical jewels can roll all of the affixes of regular jewels",
-      "- Mythical jewels have exclusive tier of affixes with higher values than obtainable on regular jewels",
-      "- Mythical jewels can be re-rolled with the same Cube recipe as regular jewels",
+      "- Magic Mythical Jewels have 2 modifiers, rare ones have 4",
+      "- Mythical Zircon (blue, `mywz`) - spell modifiers and Energy",
+      "- Mythical Pyrope (red, `mywp`) - defensive modifiers and Strength",
+      "- Mythical Nephrite (green, `mywn`) - attack modifiers and Dexterity",
+      "- Mythical Onyx (black, `mywd`) can roll modifiers from all three pools",
+      "- You can find the first three in maps. To obtain a Mythical Onyx, cube one of each of the same rarity",
       "- Better affixes are available on Mythical jewels the higher the item level is",
       "- Please refer to [Mythical Jewel Cube Recipes](app:cube:mythical jewel recipes) for cube recipes",
-      "- Mythical Jewels code is `mjw`"
+      "- Please mind that some unique jewels are limited to a certain amount of copies. Any additional ones will be marked as `INACTIVE` and will not grant their modifiers",
+      "- Priority order is left hand, right hand, body armor, helmet, gloves, boots, amulet, left ring, right ring and belt"
     ]
   },
   {
@@ -185,13 +212,11 @@
     ]
   },
   {
-    "id": "jewellers-prims",
-    "title": "Jewellers prism",
+    "id": "orb-of-alchemy",
+    "title": "Orb of Alchemy",
     "text": [
-      "- `Jewellers Prism` is a new item that is used to upgrade `magic Mythical and Regular jewels` to `rare`",
-      "- Bought from `Anya` for `500k`",
-      "- Please refer to [Cube recipes tab](app:cube:Prism) for more information",
-      "- `Jewellers Prism` code is `jewp`"
+      "- You can now cube a magic regular or Mythical Jewel with `1x Orb of Alchemy` to upgrade it to rare",
+      "- You can also use Orb of Alchemy and Chaos Orb on the new ring and amulet bases"
     ]
   },
   {
@@ -233,11 +258,28 @@
     ]
   },
   {
+    "id": "gloves-sockets",
+    "title": "Gloves sockets",
+    "text": [
+      "- Gloves can now have up to 3 sockets, depending on the ilvl of the gloves",
+      "  - ilvl 1-24 - 1 socket",
+      "  - ilvl 25-39 - 2 sockets",
+      "  - ilvl 40 and above - 3 sockets",
+      "- Socketables in gloves give the same bonuses as in body armor"
+    ]
+  },
+  {
     "id": "monster-changes",
     "title": "Monster changes",
     "text": [
       "- Unique non-boss monsters on Hell difficulty damage bonus coefficient increased from 66% to 80%",
-      "- Champion monsters damage bonus coefficient increased from 66% to 80%"
+      "- Champion monsters damage bonus coefficient increased from 66% to 80%",
+      "- Unique monsters can have up to 2 modifiers on Normal, 3 on Nightmare and 5 on Hell",
+      "- Aura Enchanted monsters can now spawn with Frailty. Aura level is monster level divided by 7, capped at level 13",
+      "- Eldritch is now Aura Enchanted",
+      "- Fire, Cold and Lightning Enchanted monsters gain 25% absorb and 25% resistance to their respective element",
+      "  - On Hell they deal 90-125% additional damage of that element and their minions deal 50-75%",
+      "- Magic Resistant adds 40% to resistances of 90% or less. This also applies to Magic and Poison Resistance and to minions"
     ]
   },
   {
@@ -245,14 +287,19 @@
     "title": "Gambling changes",
     "text": [
       "- Class bases are available in gambling",
-      "- More bases is available in gambling"
+      "- You can now also gamble Emerald Rings, Unset Rings and Solar Amulets"
     ]
   },
   {
     "id": "vendor-changes",
     "title": "NPC changes",
     "text": [
-      "- Akara now sells Token of Absolution for 1 gold. Finally we may rejoice!"
+      "- Akara now sells Token of Absolution for 1 gold. Finally we may rejoice!",
+      "- Anya no longer sells basic Cartographer's Chisels",
+      "- Ctrl + Left Click on an NPC to trade, resurrect your mercenary or identify items at Cain",
+      "  - Resurrecting your mercenary takes priority over trading",
+      "- Ctrl + Right Click on an NPC to gamble or hire a mercenary",
+      "- Waypoints unlock automatically when you run close to them"
     ]
   },
   {
@@ -263,7 +310,105 @@
       "  - Total run/walk speed (multiplicatively)",
       "  - Reduces the amount of `+% Increased Attack Speed` player needs to get to the next breakpoint"
     ]
+  },
+  {
+    "id": "rings-bases",
+    "title": "Rings - bases and drop locations",
+    "text": [
+      "- Below bases can drop on Normal difficulty:",
+      "  - Act 1 - Iron, Lazuli, Ruby, Sapphire, Gold",
+      "  - Act 2 - Iron, Lazuli, Ruby, Sapphire, Gold, Topaz",
+      "  - Act 3 - Iron, Lazuli, Ruby, Sapphire, Gold, Amethyst",
+      "  - Act 4 - Iron, Lazuli, Ruby, Sapphire, Gold, Amethyst, Emerald",
+      "  - Act 5 - Iron, Lazuli, Ruby, Sapphire, Gold, Amethyst, Emerald, Prismatic",
+      "- From Act 1 Nightmare onwards all bases can drop",
+      "- Below are the bonuses and level requirements for each base:",
+      "- `Iron Ring` (lvl 1) - +1-2 to Minimum Damage, +3-4 to Maximum Damage",
+      "- `Lazuli Ring` (lvl 1) - +20-25 to Mana",
+      "- `Ruby Ring` (lvl 10) - +16-20% to Fire Resistance",
+      "- `Sapphire Ring` (lvl 14) - +16-20% to Cold Resistance",
+      "- `Topaz Ring` (lvl 18) - +16-20% to Lightning Resistance",
+      "- `Amethyst Ring` (lvl 22) - +16-20% to Poison Resistance",
+      "- `Pearl Ring` (lvl 32) - +3-5% Faster Cast Rate",
+      "- `Prismatic Ring` (lvl 36) - +8-10% to All Elemental Resistances",
+      "- `Gold Ring` (lvl 12) - +15-20% Extra Gold from Monsters, +5-10% Magic Find",
+      "- `Two Stone Ring, three variants` (lvl 36) - 10-15% to Fire and Cold Resistances or 10-15% to Fire and Lightning Resistances or 10-15% to Lightning and Cold Resistances",
+      "- `Bloodstone Ring` (lvl 40) - +10-20 to Life",
+      "- `Emerald Ring` (lvl 26) - +30-50 to Attack Rating",
+      "- Please refer to [Anointments](app:anointments) for available recipes"
+    ]
+  },
+  {
+    "id": "amulets-bases",
+    "title": "Amulets - bases and drop locations",
+    "text": [
+      "- Below bases can drop on Normal difficulty:",
+      "  - Act 1 - Gold, Crimson, Azure, Amber, Jade",
+      "  - Act 2 - Gold, Crimson, Azure, Amber, Jade",
+      "  - Act 3 - Gold, Crimson, Azure, Amber, Jade",
+      "  - Act 4 - Gold, Crimson, Azure, Amber, Jade, Stellar",
+      "  - Act 5 - Gold, Crimson, Azure, Amber, Jade, Stellar, Bloodstone, Pearlescent",
+      "- From Act 1 Nightmare onwards all bases can drop",
+      "- Below are the bonuses and level requirements for each base:",
+      "- `Gold Amulet` (lvl 14) - +20-25% Extra Gold from Monsters, +10-15% Magic Find",
+      "- `Crimson Amulet` (lvl 1) - +5-10 Replenish Life",
+      "- `Azure Amulet` (lvl 1) - Regenerate Mana 20-30%",
+      "- `Amber Amulet` (lvl 8) - +10-15 to Strength",
+      "- `Jade Amulet` (lvl 8) - +10-15 to Dexterity",
+      "- `Bloodstone Amulet` (lvl 32) - +15-25 to Life",
+      "- `Stellar Amulet` (lvl 24) - +5-8 to All Attributes",
+      "- `Pearlescent Amulet` (lvl 34) - +12-16 to All Elemental Resistances",
+      "- `Lapis Amulet` (lvl 8) - +10-15 to Energy",
+      "- `Solar Amulet` (lvl 40) - +5-10 to Maximum Spirit",
+      "- Please refer to [Anointments](app:anointments) for available recipes"
+    ]
+  },
+  {
+    "id": "world-stone-shard",
+    "title": "Corruptions - World Stone Shard",
+    "text": [
+      "- You can no longer get sockets as a corruption outcome",
+      "- Unique and set items have 25% chance for each of the below outcomes:",
+      "  - No change, item is now corrupted",
+      "  - Item becomes a corrupted rare on the same base",
+      "  - Each eligible modifier is multiplied by a number between 0.85 and 1.50",
+      "  - Item receives an additional modifier",
+      "- Magic, rare and crafted items cannot have their modifiers multiplied. Each of the remaining outcomes has 1 in 3 chance to occur",
+      "- If you roll an additional modifier, you have 50% chance for Tier 1, 35% for Tier 2 and 15% for Tier 3",
+      "- You can also corrupt jewels. Please mind that if you brick a jewel you will receive a Jewel Fragment. All additional jewel modifiers have the same weight",
+      "- Cube an already corrupted item with `1x Tainted World Stone Shard` for a 50% chance to add a Tier 3 modifier. The other 50%? You lose the item",
+      "- You cannot corrupt a Sacred item or make a corrupted item Sacred",
+      "- Please refer to [Corruptions](app:corruptions) for available modifiers"
+    ]
+  },
+  {
+    "id": "magic-find",
+    "title": "Magic Find on existing uniques",
+    "text": [
+      "- If you already have Blade of Ali Baba, Skull Collector or Skullder's Ire, you have to re-roll it with a `Demonic Cube` to receive the Magic Find bonus",
+      "- Blade of Ali Baba and Skull Collector - 50-100%",
+      "- Skullder's Ire - 100-150%"
+    ]
+  },
+  {
+    "id": "torch-desecration",
+    "title": "Hellfire Torch desecration",
+    "text": [
+      "- After defeating Lucion you can use the Desecration Altar to desecrate your Hellfire Torch",
+      "- You no longer need a Desecration Orb. You cannot desecrate the same Torch twice",
+      "- The chance to successfully desecrate your Torch is the same as for amulets - 50% on Pinnacle and 70% on Uber Pinnacle",
+      "- You can now roll +1 to Maximum Endurance, Frenzy or Power Charges",
+      "- Enhanced Damage now rolls 60-80% and Curse Resistance rolls 15%",
+      "- Cannot Be Frozen has been removed from the pool"
+    ]
+  },
+  {
+    "id": "annihilus-corruption",
+    "title": "Annihilus corruption",
+    "text": [
+      "- You can now roll 15-20% Skill Duration and Buff Effect, 5-10% Maximum Spirit or 5-10% Global Skill Quality",
+      "- Additional Experience Gained now rolls 50-70%",
+      "- You can no longer roll +25 to Vitality and Energy, 5-10% to All Resistances or 5-10% Increase to Strength, Dexterity and Energy"
+    ]
   }
 ]
-
-

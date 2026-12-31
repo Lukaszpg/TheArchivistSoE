@@ -89,7 +89,7 @@ for field,table in [('unique','UniqueItems'),('sets','SetItems')]:
     entries=[]
     for r in rows(table):
         if r['index']=='Expansion':continue
-        if r.get('secret')=='1':
+        if r.get('secret')=='1' or (field=='unique' and r['index']=='Cains'):
             entries.append(None)
             continue
         name=label(r['index'])

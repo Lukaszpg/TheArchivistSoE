@@ -1,11 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
-import {itemRoutes, pageUrl, readPage, selectedIndex} from "../src/navigation.js";
+import {itemRoutes, pageUrl, readPage, selectedIndex, selectedIngredients} from "../src/navigation.js";
 
 const files = {
     weapons: "Weapons", armors: "Armors", uniques: "Uniques", sets: "SetItems",
-    runewords: "Runewords", sacreds: "Sacreds", fatecards: "FateCards"
+    runewords: "Runewords", sacreds: "Sacreds", essences: "Essences", fatecards: "FateCards"
 };
 
 test("all published items round-trip through their share links, including duplicate names", () => {
@@ -36,4 +36,20 @@ test("an unknown item cannot silently open the first result", () => {
     const rows = [{index: "First"}];
     assert.equal(selectedIndex(rows, itemRoutes("uniques", rows), {item: "Missing"}), -1);
     assert.deepEqual(readPage("?tab=invalid", files, "standard"), {tab: "weapons", mode: "standard"});
+});
+
+test("anointment filters survive sharing a link", () => {
+    const page = {tab: "anointments", mode: "standard", type: "Ring", emotions: "le08,le09", q: "critical strike"};
+    assert.deepEqual(readPage(pageUrl(page), {anointments: "Anointments"}, "standard"), page);
+});
+
+test("clearing the last ingredient leaves no active filter before or after reload", () => {
+    for (const key of ["emotions", "runes"]) {
+        const tab = key === "emotions" ? "anointments" : "runewords";
+        const page = {tab, mode: "standard", [key]: [].join(",")};
+        assert.deepEqual(selectedIngredients(page[key]), []);
+        const restored = readPage(pageUrl(page), {[tab]: tab}, "standard");
+        assert.deepEqual(selectedIngredients(restored[key]), []);
+    }
+    assert.deepEqual(selectedIngredients("le08,le09"), ["le08", "le09"]);
 });

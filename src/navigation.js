@@ -2,11 +2,15 @@ import {useCallback, useEffect, useState} from "react";
 
 const itemFields = {
     weapons: "code", armors: "code", uniques: "index", sets: "index",
-    runewords: "runewordName", sacreds: "displayName", fatecards: "code"
+    runewords: "runewordName", sacreds: "displayName", essences: "code", fatecards: "code"
 };
 
 const params = ["tab", "mode", "item", "variant", "q", "type", "tier", "sockets",
-    "source", "hellforged", "affix", "count", "runes", "boss"];
+    "source", "hellforged", "affix", "count", "runes", "emotions", "boss"];
+
+export function selectedIngredients(value) {
+    return value ? value.split(",").filter(Boolean) : [];
+}
 
 export function pageUrl(page) {
     const query = new URLSearchParams();

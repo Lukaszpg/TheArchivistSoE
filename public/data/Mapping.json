@@ -104,7 +104,7 @@
     "id": "map-currency-chisels",
     "title": "Map currency - Chisels information",
     "text": [
-      "- New map customization system has been introduced to Sanctuary of Exile. It allows the player to have more agency and adjust the level of rewards to the power level of your character",
+      "- You can only use chisels on magic and rare maps",
       "- Every map tier can have maximum of two chisels applied to it",
       "- Rerolling the map with `Infused Horadrim Orb` will remove the Chisels and won’t refund it",
       "- Every chisel along its unique modifier adds % HP and % enhanced physical damage to monsters, which differs per map tier",
@@ -144,20 +144,30 @@
     "id": "hatred-orbs",
     "title": "Hatred Orbs",
     "text": [
-      "- Applying an orb to a map increases its `Hatred Level`",
-      "- Each map can have up to 5 Hatred Orbs applied to it",
-      "- Each level of Hatred corresponds to monsters having:",
-      "  - 100% Increased Health",
-      "  - 10% Increased Physical Damage",
-      "  - 10% Increased Attack and Cast speed",
-      "  - 10% Faster Hit Recovery",
-      "- Currently available orbs and their modifiers: ",
-      "  - Hatred Orb of Equipment - `Monsters have 1% chance to drop additional weapons and armors`",
-      "  - Hatred Orb of Accessories - `Monsters have 1% chance to drop additional jewellery, charms and jewels`",
-      "  - Hatred Orb of Essences - `Monsters have 1% chance to drop additional essences`",
-      "  - Hatred Orb of Fate Cards - `Monsters have 1% chance to drop additional fate cards`",
-      "  - Hatred Orb of Runes - `Monsters have 1% chance to drop additional runes`",
-      "  - Hatred Orb of Currency - `Monsters have 1% chance to drop additional currency`"
+      "- You can apply up to 3 different Hatred Orbs to a map. This also works on Infernal maps",
+      "- The order in which you apply the orbs matters. The first orb adds 1% chance for additional drops, the second one adds 2% and the third one adds 3%",
+      "- Eg. if you apply Equipment first and Currency last, you will have 1% chance for additional weapons and armors and 3% chance for additional currency",
+      "- Each orb adds the below modifiers to monsters. Values for the first, second and third orb are additive:",
+      "  - Monsters have +200/250/300% increased maximum life",
+      "  - Monsters have +20/25/30% Increased Cast and Attack speed",
+      "  - Monsters have +20/25/30% Enhanced Physical Damage",
+      "  - Monsters have +0/15/20% Increased Velocity",
+      "  - Monsters take +10/15/20% Reduced Physical Damage",
+      "  - Monsters have +10/15/20% Reduced Poison Length",
+      "  - Monsters have +0/10/15% Fire, Cold, Lightning and Magic absorb",
+      "- Eg. with all 3 orbs applied, monsters will have 750% increased maximum life",
+      "- Applying a Hatred Orb adds Heralds of Hatred to your map. Each Herald has a chance to drop a [Liquid Emotion](app:cube:Liquid Emotions) used for anointments:",
+      "  - 1 orb (Hatred 1) - 10%",
+      "  - 2 orbs (Hatred 3) - 15%",
+      "  - 3 orbs (Hatred 6) - 25%",
+      "- Available Hatred Orbs:",
+      "  - Hatred Orb of Equipment - weapons and armors",
+      "  - Hatred Orb of Accessories - jewellery, charms and jewels",
+      "  - Hatred Orb of Essences - essences",
+      "  - Hatred Orb of Fate Cards - fate cards",
+      "  - Hatred Orb of Runes - runes",
+      "  - Hatred Orb of Currency - currency",
+      "  - Hatred Orb of Currency can also drop Demonic Cubes and Larzuk’s Puzzleboxes"
     ]
   },
   {
@@ -165,8 +175,8 @@
     "title": "Map currency specific cube recipes",
     "text": [
       "- Rare T4 dungeons can be now re-rolled with Infused Horadrim Orb",
-      "- Cube a rare map with glyph to add bonus modifier - check [Glyphs](app:changes:glyphs) for more information",
-      "- Cube a rare map with terror to add bonus modifier - check [Terrors](app:changes:terrors) for more information"
+      "- Cube a rare map with glyph to add bonus modifier - check [Glyphs](app:mapping:glyphs) for more information",
+      "- Cube a rare map with terror to add bonus modifier - check [Terrors](app:mapping:terrors) for more information"
     ]
   },
   {
@@ -174,7 +184,6 @@
     "title": "Other map currency changes",
     "text": [
       "- `Anya` now sells infused map currency, so you don't have juggle runes and gems",
-      "- `Anya` now sells basic `Cartographer's Chisel`",
       "- Corrupting the map with `World Stone Shard` will now increase monster HP% and % physical damage",
       "- Increases monster HP by:",
       "  - 5% on T1 map",
@@ -186,6 +195,36 @@
       "  - 5% on T2 map",
       "  - 8% on T3 map",
       "  - 12% on T4 map"
+    ]
+  },
+  {
+    "id": "map-suffixes",
+    "title": "Map suffixes - physical damage reduction and poison length reduction",
+    "text": [
+      "- of Reinforcement (T1-T2)",
+      "  - Monsters have +[10-14]% additional physical damage reduction",
+      "  - Map has +[18-20]% additional density",
+      "  - Map has +[20-25]% additional player experience gained",
+      "- of Fortification (T2-T3)",
+      "  - Monsters have +[15-20]% additional physical damage reduction",
+      "  - Map has +[22-25]% additional density",
+      "  - Map has +[30-35]% additional player experience gained",
+      "- of Invulnerability (T3-T4)",
+      "  - Monsters have +[21-25]% additional physical damage reduction",
+      "  - Map has +[26-30]% additional density",
+      "  - Map has +[40-50]% additional player experience gained",
+      "- of Cleansing (T1-T2)",
+      "  - Monsters have +[15-20]% poison length reduction",
+      "  - Map has +[14-16]% additional density",
+      "  - Map has +[20-24]% additional player experience gained",
+      "- of Purging (T2-T3)",
+      "  - Monsters have +[21-25]% poison length reduction",
+      "  - Map has +[18-20]% additional density",
+      "  - Map has +[25-30]% additional player experience gained",
+      "- of Purification (T3-T4)",
+      "  - Monsters have +[26-30]% poison length reduction",
+      "  - Map has +[21-25]% additional density",
+      "  - Map has +[31-35]% additional player experience gained"
     ]
   }
 ]

@@ -1,6 +1,6 @@
 import React, {useEffect, useMemo, useState} from "react";
 
-import {followLink, itemRoutes, pageUrl, selectedIndex, useNavigation} from "./navigation";
+import {followLink, itemRoutes, pageUrl, selectedIndex, selectedIngredients, useNavigation} from "./navigation";
 import ascendancyGuide from "./ascendancyGuide.json";
 import SwordIcon from "./icons/sword.svg";
 import StaffIcon from "./icons/staff.svg";
@@ -41,6 +41,8 @@ import QuestionIcon from "./icons/question.svg";
 
 const APP_VERSION = import.meta.env.VITE_APP_VERSION;
 const SHOW_COCT = false;
+const SHOW_SKILL_CALCULATORS = false;
+const SHOW_DROP_CALCULATOR = false;
 const GAME_VERSION = "14.0.1";
 const LATEST_RELEASE = "https://github.com/Lukaszpg/PD2-Sanctuary-of-Exile/releases/tag/v14.0.1";
 
@@ -57,6 +59,7 @@ const TABS = {
     runewords: "Runewords",
     affixes: "Affixes",
     sacreds: "Sacreds",
+    anointments: "Anointments",
     corruptions: {
         title: "Corruptions",
         badge: "Beta"
@@ -66,11 +69,8 @@ const TABS = {
     changes: "Standard Mode",
     help: "Help",
     changelog: "Changelog",
-    calculators: "Skill Calculators",
-    dropcalc: {
-        title: "Drop calculator",
-        badge: "Alpha"
-    },
+    ...(SHOW_SKILL_CALCULATORS ? {calculators: "Skill Calculators"} : {}),
+    ...(SHOW_DROP_CALCULATOR ? {dropcalc: {title: "Drop calculator", badge: "Alpha"}} : {}),
     damnation: {
         title: "Damnation Mode",
         badge: "Beta"
@@ -193,9 +193,16 @@ const TOOLTIPS_TEXT_MAP = {
 };
 
 const INFO_BY_TAB = {
+    essences: {
+        title: "About Essences",
+        text: "- Cube a rare item with an Essence to re-roll it with the guaranteed modifiers listed below\n\n" +
+            "- Please mind that the modifiers depend on the item type. Eg. Essence of Hysteria gives you a chance to cast Lower Resist on casting on staves and on striking on other weapons\n\n" +
+            "- Where a class is listed, the modifier depends on the class you are playing\n\n" +
+            "- Please refer to [Cube Recipes](app:cube:Essences) for upgrading and corrupting Essences"
+    },
     sacreds: {
         title: "About Sacred Items",
-        text: "Sacred items system is exclusive to Sanctuary of Exile. It allows to harness the power of a runeword and imprint it to `Unique` or `Crafted` item:\n\n" + "- Making an item sacred requires finding `Sacred Orb` which drops in `T4 Dungeons` or from monsters added by `Terror of Opulence`\n\n" + "- To sacred an item, first use `Sacred Orb` with `Runes` (or additional items - consult appropriate recipe in the list below) used to create a runeword to create `Sacred Orb of X`\n\n" + "- Runes have to be in stacked form, each with the quantity presented in the Sacred tooltip on this page\n\n" + "- Use the created orb with `Unique` or `Crafted` item you wish to make sacred. Please note that added modifiers may vary by item type\n\n" + "- Sacred items can be corrupted with `World Stone Shard`\n\n" + "- Sacred modifiers along with sacred status can be removed from `Unique` items by using `Demonic Cube` as long as it's **not** `Corrupted`\n\n" + "- Sacred modifiers along with sacred status **CANNOT** be removed from `Crafted` items, so choose wisely!\n\n" + "- The additional equipment component mentioned in the recipe can be of any quality and tier"
+        text: "Sacred items system is exclusive to Sanctuary of Exile. It allows to harness the power of a runeword and imprint it to `Unique` or `Crafted` item:\n\n" + "- Making an item sacred requires finding `Sacred Orb` which drops in `T4 Dungeons` or from monsters added by `Terror of Opulence`\n\n" + "- To sacred an item, first use `Sacred Orb` with `Runes` (or additional items - consult appropriate recipe in the list below) used to create a runeword to create `Sacred Orb of X`\n\n" + "- Runes have to be in stacked form, each with the quantity presented in the Sacred tooltip on this page\n\n" + "- Use the created orb with `Unique` or `Crafted` item you wish to make sacred. Please note that added modifiers may vary by item type\n\n" + "- You cannot corrupt a Sacred item or make a corrupted item Sacred\n\n- Auras from Sacreds have been moved to unique Mythical Jewels. Runewords still grant their auras\n\n" + "- Sacred modifiers along with sacred status can be removed from `Unique` items by using `Demonic Cube`\n\n" + "- Sacred modifiers along with sacred status **CANNOT** be removed from `Crafted` items, so choose wisely!\n\n" + "- The additional equipment component mentioned in the recipe can be of any quality and tier"
     },
 };
 
@@ -337,6 +344,8 @@ function isHellforged(u) {
 }
 
 function getItemIconUrl(tab, item) {
+    if (tab === "essences") return `${import.meta.env.BASE_URL}icons/essences/${item.code}.png`;
+
     if (tab === "weapons") {
         const key = weaponIconKeyForItem(item);
         return key ? WEAPON_ICON_MAP[key] : null;
@@ -677,7 +686,14 @@ function Tip({text, children}) {
     </span>);
 }
 
-function buildSearchTextForItem(tab, it) {
+function buildSearchTextForItem(tab, it, typeValue) {
+    if (tab === "essences") {
+        const groups = Object.entries(it.propertiesByItemType)
+            .filter(([type]) => !typeValue || type === typeValue)
+            .flatMap(([type, mods]) => [type, ...mods]);
+        return [it.displayName, it.code, ...groups].join(" ").toLowerCase();
+    }
+
     const name = (n(it?.displayName) || n(it?.runewordName) || n(it?.name)).toLowerCase();
 
     if (["weapons", "armors", "uniques", "sets", "runewords"].includes(tab)) {
@@ -710,6 +726,12 @@ function buildSearchTextForItem(tab, it) {
         const ing = sacredIngredients(it).join("\n").toLowerCase();
         const props = sacredPropertiesText(it).toLowerCase();
         return `${name}\n${ing}\n${props}`;
+    }
+
+    if (tab === "anointments") {
+        return [it.itemType, ...it.modifiers,
+            ...it.emotions.map(e => e.quantity + "x " + e.name + " " + e.code)
+        ].join(" ").toLowerCase();
     }
 
     if (tab === "corruptions") {
@@ -1046,6 +1068,7 @@ function FiltersBar({
                         showHellforged,
                         typePlaceholder,
                         searchInputRef,
+                        searchPlaceholder = "Search item name…",
                         showType = true,
                         showTier = true,
                         tierPlaceholder = "All tiers",
@@ -1088,7 +1111,7 @@ function FiltersBar({
                 value={search}
                 className="searchBar"
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search item name…"
+                placeholder={searchPlaceholder}
             />
 
 
@@ -1430,8 +1453,6 @@ function SacredTooltip({copyLink, s, onLink}) {
 
     const map = s?.propertiesByItemType && typeof s.propertiesByItemType === "object" ? s.propertiesByItemType : {};
 
-    const typeKeys = Object.keys(map);
-
     return (<>
         <div className="tipTitle"><span>{title}</span>{copyLink}</div>
 
@@ -1450,6 +1471,25 @@ function SacredTooltip({copyLink, s, onLink}) {
 
         <div className="hr"/>
 
+        <ModifiersByItemType map={map} onLink={onLink}/>
+    </>);
+}
+
+function EssenceTooltip({essence, copyLink, typeValue, onLink}) {
+    if (!essence) return <div className="emptyState">Select an essence.</div>;
+    return (<>
+        <div className="tipTitle"><span>{essence.displayName}</span>{copyLink}</div>
+        <div className="hr"/>
+        <ModifiersByItemType map={essence.propertiesByItemType} preferredType={typeValue} onLink={onLink}/>
+    </>);
+}
+
+function ModifiersByItemType({map, preferredType, onLink}) {
+    const typeKeys = Object.keys(map);
+    if (preferredType && Object.hasOwn(map, preferredType)) {
+        typeKeys.unshift(...typeKeys.splice(typeKeys.indexOf(preferredType), 1));
+    }
+    return (<>
         <div className="sacredModsHeader">Mods by item type</div>
         {typeKeys.length ? (typeKeys.map((k) => {
             const arr = Array.isArray(map[k]) ? map[k] : [];
@@ -2993,6 +3033,89 @@ function corruptionPercent(value) {
     return Number.isFinite(value) ? `${value}%` : "—";
 }
 
+function EmotionIcon({code}) {
+    return <img className="emotionIcon" src={`${import.meta.env.BASE_URL}icons/emotions/${code}.png`} alt=""/>;
+}
+
+function IngredientFilter({title, options, selected, onChange, icon}) {
+    const [expanded, setExpanded] = useState(!icon || selected.length > 0);
+    return (
+        <div className="runeFilterPanel">
+            <div className="runeFilterHeader">
+                <div className="runeFilterTitle">
+                    {title}{selected.length ? ` (${selected.length})` : ""}
+                </div>
+                <div className="runeFilterActions">
+                    {selected.length > 0 && (
+                        <button type="button" className="btn runeFilterClear" onClick={() => onChange([])}>
+                            Clear
+                        </button>
+                    )}
+                    <button type="button" className="infoToggle" aria-expanded={expanded}
+                            onClick={() => setExpanded(value => !value)}>
+                        {expanded ? "Hide" : "Show"}
+                    </button>
+                </div>
+            </div>
+            {expanded && (
+                <div className={icon ? "runeGrid" : "runeGrid emotionGrid"}>
+                    {options.map(({code, name}) => {
+                        const active = selected.includes(code);
+                        return (
+                            <button key={code} type="button" aria-pressed={active}
+                                    className={`runeChip${active ? " active" : ""}`}
+                                    onClick={() => onChange(active
+                                        ? selected.filter(value => value !== code)
+                                        : [...selected, code])}>
+                                {icon ? <img src={icon} alt="" className="runeChipIcon"/> : <EmotionIcon code={code}/>}
+                                <span>{name}</span>
+                            </button>
+                        );
+                    })}
+                </div>
+            )}
+        </div>
+    );
+}
+
+function AnointmentsTable({items, guideLink}) {
+    return (
+        <div className="affixTableWrapper">
+            <div className="affixPager corruptionSummary">
+                <div className="helpTitle">Anointments ({items.length})</div>
+                <a {...guideLink}>How to anoint</a>
+            </div>
+            {!items.length ? <p>No matching anointments.</p> : (
+                <div className="affixTableScroll">
+                    <table className="affixTable anointmentsTable" aria-label="Anointments">
+                        <thead>
+                        <tr>
+                            <th scope="col">Item</th>
+                            <th scope="col">Modifier</th>
+                            <th scope="col">Emotions</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        {items.map(({itemType, emotions, modifiers}) => (
+                            <tr key={itemType + ":" + emotions.map(e => e.code + "=" + e.quantity).join(",")}>
+                                <td>{itemType}</td>
+                                <td>{modifiers.map(mod => <div key={mod}>{mod}</div>)}</td>
+                                <td>{emotions.map(({code, quantity, name}) => (
+                                    <div key={code} className="emotionIngredient">
+                                        <EmotionIcon code={code}/>
+                                        <span><span className="highlight">{quantity}x</span> {name}</span>
+                                    </div>
+                                ))}</td>
+                            </tr>
+                        ))}
+                        </tbody>
+                    </table>
+                </div>
+            )}
+        </div>
+    );
+}
+
 function CorruptionsTable({items}) {
     const groups = useMemo(() => {
         const byInput = new Map();
@@ -3584,48 +3707,8 @@ function UniqueTooltip({copyLink, u, openDropCalculator, onLink}) {
     const requiredStrength = getRequiredStrengthForUnique(u, itemType);
     const hasRequirements = (requiredLevel > 0 && requiredStrength > 0) || (requiredLevel > 0 && requiredDexterity > 0) || (requiredLevel > 0 && requiredDexterity > 0 && requiredStrength > 0);
 
-    const mythicOrbIndexes = new Set([
-        "Nagelring",
-        "Manald Heal",
-        "Raven Frost",
-        "Dwarf Star",
-        "Carrion Wind",
-        "Nokozan Relic",
-        "Atma's Scarab",
-        "The Eye of Etlich",
-        "Crescent Moon",
-        "Saracen's Chance",
-        "The Mahim-Oak Curio",
-        "The Cat's Eye",
-    ]);
-
-    const divineOrbIndexes = new Set([
-        "The Stone of Jordan",
-        "Bul Katho's Wedding Band",
-        "Nature's Peace",
-        "Constricting Ring",
-        "Wisp",
-        "Deaths Poise",
-        "Call of the Brotherhood",
-        "Baals Pass",
-        "Baals Respite",
-        "Baals Grip",
-        "The Rising Sun",
-        "Highlord's Wrath",
-        "Mara's Kaleidoscope",
-        "Seraph's Hymn",
-        "Metalgrid",
-        "Defiance of Destiny",
-        "Astramentis",
-    ]);
-
-    const creationOrb = mythicOrbIndexes.has(u?.index)
-        ? "Mythic Orb"
-        : divineOrbIndexes.has(u?.index)
-            ? "Divine Orb"
-            : (u?.itemTier === "Normal" || u?.itemTier === "Exceptional")
-                ? "Mythic Orb"
-                : "Divine Orb";
+    const jewelry = jewelryGroup(u?.jeweleryBase?.type);
+    const creationOrb = ["Normal", "Exceptional"].includes(u?.itemTier) ? "Mythic Orb" : "Divine Orb";
 
     return (<>
         <div className="tipUniqueTitle"><span>{title}</span>{copyLink}</div>
@@ -3703,11 +3786,17 @@ function UniqueTooltip({copyLink, u, openDropCalculator, onLink}) {
         {u?.showCanBeCreatedWith === true && !u?.hellforged ? (<>
             <div className="hr"/>
             <div className="dropHeader">Crafting</div>
-            {hasOccurrenceChanceCurrency && occurrenceChance !== occurrenceChanceCurrency && lineKV("Occurrence chance for currency:", String(occurrenceChanceCurrency), "")}
+            {!jewelry && hasOccurrenceChanceCurrency && occurrenceChance !== occurrenceChanceCurrency && lineKV("Occurrence chance for currency:", String(occurrenceChanceCurrency), "")}
             <br/>
             <div className="line dim">
-                You can create this unique with a{" "}
-                <span className="highlight">{creationOrb}</span> on its base item.
+                {jewelry ? <>
+                    Cube {baseName} with a <span className="highlight">Divine Orb</span> to receive a unique on this base (ilvl 99).
+                    {" "}You can also roll this unique with a <span className="highlight">Mythic Orb</span> on any magic or rare {jewelry.toLowerCase()}.
+                    {" "}Please mind that the higher the ilvl, the higher the chance to receive a unique.
+                </> : <>
+                    You can create this unique with a{" "}
+                    <span className="highlight">{creationOrb}</span> on its base item.
+                </>}
             </div>
         </>) : null}
 
@@ -3719,7 +3808,7 @@ function UniqueTooltip({copyLink, u, openDropCalculator, onLink}) {
             </div>
         </>) : null}
 
-        {!u?.hellforged ? (<>
+        {SHOW_DROP_CALCULATOR && !u?.hellforged ? (<>
             <div
                 className="tooltip-link"
                 onClick={() => openDropCalculator(n(u?.displayName) || n(u?.index))}
@@ -3877,12 +3966,14 @@ function TabsBar({tab, mode, setTab}) {
         "fatecards",
         "kiln",
         "corruptions",
+        "anointments",
+        "essences",
         "mapping",
         "cube",
         "changes",
         "damnation",
-        "calculators",
-        "dropcalc",
+        ...(SHOW_SKILL_CALCULATORS ? ["calculators"] : []),
+        ...(SHOW_DROP_CALCULATOR ? ["dropcalc"] : []),
         "help",
     ];
 
@@ -3961,7 +4052,8 @@ export default function App() {
         count: runeCountValue = ""} = page;
     const damnationMode = mode === "damnation";
     const hellforgedValue = !!page.hellforged;
-    const selectedRunes = useMemo(() => page.runes?.split(",") ?? [], [page.runes]);
+    const selectedEmotions = useMemo(() => selectedIngredients(page.emotions), [page.emotions]);
+    const selectedRunes = useMemo(() => selectedIngredients(page.runes), [page.runes]);
     const setSearch = filter("q");
     const setTypeValue = filter("type");
     const setTierValue = filter("tier");
@@ -3978,6 +4070,7 @@ export default function App() {
     const bossDrops = useJson("BossDrops.json", damnationMode);
     const sets = useJson("SetItems.json", damnationMode);
     const runewords = useJson("Runewords.json", damnationMode);
+    const essences = useJson("Essences.json", damnationMode);
     const sacreds = useJson("Sacreds.json", damnationMode);
     const cube = useJson("Cube.json", damnationMode);
     const ascendancies = useJson("Ascendancies.json", damnationMode);
@@ -3987,6 +4080,7 @@ export default function App() {
     const affixes = useJson("Affixes.json", damnationMode);
     const skills = useJson("Skills.json", damnationMode);
     const damnation = useJson("Damnation.json", damnationMode);
+    const anointments = useJson("Anointments.json", damnationMode);
     const corruptions = useJson("Corruptions.json", damnationMode);
     const fateCards = useJson("FateCards.json", damnationMode);
     const kiln = useJson("Kiln.json", damnationMode);
@@ -4020,8 +4114,8 @@ export default function App() {
     const infoOpen = !!infoOpenByTab[tab];
 
     const dataset = tab === "bossdrops" ? bossDrops : tab === "weapons" ? weapons : tab === "armors" ? armors : tab === "uniques" ?
-        uniques : tab === "sets" ? sets : tab === "runewords" ? runewords : tab === "sacreds" ? sacreds : tab === "affixes" ?
-            affixes : tab === "skills" ? skills : tab === "corruptions" ? corruptions : tab === "fatecards" ?
+        uniques : tab === "sets" ? sets : tab === "runewords" ? runewords : tab === "sacreds" ? sacreds : tab === "essences" ? essences : tab === "affixes" ?
+            affixes : tab === "skills" ? skills : tab === "anointments" ? anointments : tab === "corruptions" ? corruptions : tab === "fatecards" ?
                 fateCards : weapons; // fallback
 
     useEffect(() => {
@@ -4037,12 +4131,6 @@ export default function App() {
 
     function goToTop() {
         window.scrollTo({top: 0, behavior: "smooth"});
-    }
-
-    function toggleRuneFilter(rune) {
-        setSelectedRunes(selectedRunes.includes(rune)
-            ? selectedRunes.filter(x => x !== rune)
-            : [...selectedRunes, rune]);
     }
 
     function sacredRunes(s) {
@@ -4067,7 +4155,13 @@ export default function App() {
         }
     }, []);
 
-    const [showRuneFilterBar, setShowRuneFilterBar] = useState(false);
+    const emotionOptions = useMemo(() => {
+        const options = new Map();
+        for (const row of anointments.data) {
+            for (const {code, name} of row.emotions) options.set(code, {code, name});
+        }
+        return [...options.values()].sort((a, b) => a.code.localeCompare(b.code, "en", {numeric: true}));
+    }, [anointments.data]);
 
     const items = useMemo(() => {
         if (tab === "corruptions") return dataset.data.map(prepareCorruption);
@@ -4081,7 +4175,7 @@ export default function App() {
         const target = targetTab.toLowerCase();
         const label = n(name);
         if (!label) return openTab(target);
-        const data = {uniques, weapons, armors, sets, runewords, sacreds, fatecards: fateCards}[target]?.data;
+        const data = {uniques, weapons, armors, sets, runewords, sacreds, essences, fatecards: fateCards}[target]?.data;
         const match = data?.find(row => [row.displayName, row.index, row.runewordName, row.name]
             .some(value => n(value).toLowerCase() === label.toLowerCase()));
         openTab(target, match ? itemRoutes(target, data).get(match) : {q: label});
@@ -4107,8 +4201,14 @@ export default function App() {
             return Array.from(new Set(all)).sort();
         }
 
+        if (tab === "anointments") return [...new Set(items.map(it => it.itemType))].sort();
+
         if (tab === "corruptions") {
             return [...new Set(items.map((it) => n(it?.displayName)).filter(Boolean))].sort();
+        }
+
+        if (tab === "essences") {
+            return [...new Set(items.flatMap(it => Object.keys(it.propertiesByItemType)))].sort();
         }
 
         const all = items.flatMap(sacredTypes);
@@ -4129,7 +4229,7 @@ export default function App() {
 
         // 1) Apply all existing filters first
         const base = items.filter((it) => {
-            const searchText = buildSearchTextForItem(tab, it);
+            const searchText = buildSearchTextForItem(tab, it, typeValue);
 
             for (const p of phrases) {
                 if (!searchText.includes(p)) return false;
@@ -4140,6 +4240,7 @@ export default function App() {
             }
 
             if (tierValue && n(it?.itemTier) !== tierValue) return false;
+            if (tab === "essences" && typeValue && !Object.hasOwn(it.propertiesByItemType, typeValue)) return false;
             if (tab === "sets" && typeValue && it.set !== typeValue) return false;
 
             if (tab === "weapons") {
@@ -4213,6 +4314,11 @@ export default function App() {
                 }
             }
 
+            if (tab === "anointments") {
+                if (typeValue && it.itemType !== typeValue) return false;
+                return selectedEmotions.every(code => it.emotions.some(e => e.code === code));
+            }
+
             if (tab === "corruptions") {
                 if (typeValue && n(it?.displayName) !== typeValue) {
                     return false;
@@ -4258,7 +4364,7 @@ export default function App() {
 
         // 3) Other tabs: just return filtered list as before
         return base;
-    }, [items, tab, search, tierValue, typeValue, socketsValue, uberValue, hellforgedValue, affixTypeValue, runeCountValue, selectedRunes]);
+    }, [items, tab, search, tierValue, typeValue, socketsValue, uberValue, hellforgedValue, affixTypeValue, runeCountValue, selectedRunes, selectedEmotions]);
 
     const routes = useMemo(() => itemRoutes(tab, items), [tab, items]);
     const activeIndex = selectedIndex(filtered, routes, page);
@@ -4350,6 +4456,7 @@ export default function App() {
     }, [tab, routes, filtered, activeIndex, selectItem]);
 
     const subLabel = useMemo(() => {
+        if (tab === "essences") return it => Object.keys(it.propertiesByItemType).join(" / ");
         if (tab === "sets") return item => item.set;
         if (tab === "weapons") return (it) => weaponTypeLabel(it);
         if (tab === "armors") return (it) => armorTypeLabel(it);
@@ -4381,6 +4488,9 @@ export default function App() {
     }, [tab]);
 
     const tinyLabel = useMemo(() => {
+        if (tab === "essences") return it => typeValue
+            ? it.propertiesByItemType[typeValue]?.join(" / ")
+            : it.code;
         if (tab === "sets") return item => {
             const count = item.autoMagic?.length || 0;
             const label = count > 1 ? `${count} auto-magic options` : count ? "Auto-magic" : "";
@@ -4440,18 +4550,18 @@ export default function App() {
             if (has(it?.itemTier)) parts.push(`Tier ${n(it?.itemTier)}`);
             return parts.join(" • ");
         };
-    }, [tab]);
+    }, [tab, typeValue]);
 
     const countLabel = dataset.loading ? "Loading…" : dataset.error ? `Error: ${dataset.error.message}` : `${filtered.length} items`;
     const showSockets = tab === "weapons" || tab === "armors";
-    const typePlaceholder = tab === "sets" ? "All sets" : tab === "uniques" ? "All base types" : (tab === "runewords" || tab === "sacreds") ? "All item types" : "All types";
+    const typePlaceholder = tab === "sets" ? "All sets" : tab === "uniques" ? "All base types" : (tab === "runewords" || tab === "sacreds" || tab === "essences") ? "All item types" : "All types";
 
     return (<div className="appRoot">
         <SiteHeader damnationMode={damnationMode} toggleDamnationMode={toggleDamnationMode}/>
         <div className="wrap">
             <TabsBar tab={tab} mode={mode} setTab={openTab}/>
 
-            {tab === "help" ? (<HelpPanel/>) : tab === "calculators" ? (<>
+            {tab === "help" ? (<HelpPanel/>) : SHOW_SKILL_CALCULATORS && tab === "calculators" ? (<>
                     <div className="calcWide">
                         <div className="panels">
                             <AuraEffectCalculator/>
@@ -4459,7 +4569,7 @@ export default function App() {
                         </div>
                     </div>
                 </>
-            ) : tab === "dropcalc" ? (
+            ) : SHOW_DROP_CALCULATOR && tab === "dropcalc" ? (
                 <DropCalculatorPanel
                     initialQuery={search}
                     visibleUniques={uniques.data}
@@ -4554,7 +4664,20 @@ export default function App() {
                 <BossDropsPanel dataset={bossDrops} uniques={uniques.data} cards={fateCards.data}
                     selected={page.boss || ""} setSelected={filter("boss")}
                     rewardLink={(target, item) => linkTo(target, {item})}/>
-            ) : tab === "corruptions" ? (<>
+            ) : tab === "anointments" ? (<>
+                <div className="filtersStack">
+                    <FiltersBar search={search} setSearch={setSearch} searchInputRef={searchInputRef}
+                                searchPlaceholder="Search anointments…"
+                                typeValue={typeValue} setTypeValue={setTypeValue} types={typeOptions}
+                                typePlaceholder="All item types" tiers={[]} showTier={false}/>
+                    <IngredientFilter title="Emotions Filter" options={emotionOptions} selected={selectedEmotions}
+                                      onChange={values => filter("emotions")(values.join(","))}/>
+                </div>
+                <div className="affixPanel">
+                    {dataset.loading ? "Loading…" : dataset.error ? String(dataset.error) :
+                        <AnointmentsTable items={filtered} guideLink={linkTo("cube", {q: "Anointments"})}/>}
+                </div>
+            </>) : tab === "corruptions" ? (<>
                 <div className="filtersStack">
                     <FiltersBar
                         search={search}
@@ -4713,61 +4836,17 @@ export default function App() {
                         showHellforged={tab === "uniques"}
                         typePlaceholder={typePlaceholder}
                         searchInputRef={searchInputRef}
+                        searchPlaceholder={tab === "essences" ? "Search essences and modifiers…" : undefined}
                         showType={tab !== "fatecards"}
-                        showTier={tab !== "runewords" && tab !== "sacreds" && tab !== "fatecards"}
+                        showTier={!["runewords", "sacreds", "essences", "fatecards"].includes(tab)}
                         showRuneCount={tab === "runewords"}
                         runeCountValue={runeCountValue}
                         setRuneCountValue={setRuneCountValue}
                     />
                     {(tab === "runewords" || tab === "sacreds") && (
-                        <div className="runeFilterPanel">
-                            <div className="runeFilterHeader">
-                                <div className="runeFilterTitle">
-                                    Rune Filter
-                                    {selectedRunes.length ? ` (${selectedRunes.length})` : ""}
-                                </div>
-
-                                <div className="runeFilterActions">
-                                    {selectedRunes.length > 0 && (
-                                        <button
-                                            type="button"
-                                            className="btn runeFilterClear"
-                                            onClick={() => setSelectedRunes([])}
-                                        >
-                                            Clear
-                                        </button>
-                                    )}
-
-                                    <button
-                                        type="button"
-                                        className="infoToggle"
-                                        onClick={() => setShowRuneFilterBar((v) => !v)}
-                                    >
-                                        {showRuneFilterBar ? "Hide" : "Show"}
-                                    </button>
-                                </div>
-                            </div>
-
-                            {showRuneFilterBar && (
-                                <div className="runeGrid">
-                                    {ALL_RUNES.map((rune) => {
-                                        const active = selectedRunes.includes(rune);
-
-                                        return (
-                                            <button
-                                                key={rune}
-                                                type="button"
-                                                className={`runeChip${active ? " active" : ""}`}
-                                                onClick={() => toggleRuneFilter(rune)}
-                                            >
-                                                <img src={RuneIcon} alt="" className="runeChipIcon"/>
-                                                <span>{rune}</span>
-                                            </button>
-                                        );
-                                    })}
-                                </div>
-                            )}
-                        </div>
+                        <IngredientFilter title="Rune Filter" icon={RuneIcon}
+                                          options={ALL_RUNES.map(name => ({code: name, name}))}
+                                          selected={selectedRunes} onChange={setSelectedRunes}/>
                     )}
                     <InfoPanel
                         title={info.title}
@@ -4823,6 +4902,8 @@ export default function App() {
                                                        setItemLink={setItemLink} onLink={handleMarkdownAppLink}/>}
                     {tab === "uniques" && <UniqueTooltip copyLink={copyLink} u={activeItem} onLink={handleMarkdownAppLink}
                                                          openDropCalculator={openDropCalculator}/>}
+                    {tab === "essences" && <EssenceTooltip essence={activeItem} copyLink={copyLink}
+                                                           typeValue={typeValue} onLink={handleMarkdownAppLink}/>}
                     {tab === "sacreds" && <SacredTooltip copyLink={copyLink} s={activeItem} onLink={handleMarkdownAppLink}/>}
                     {tab === "fatecards" && (<FateCardTooltip copyLink={copyLink} card={activeItem}/>
                     )}

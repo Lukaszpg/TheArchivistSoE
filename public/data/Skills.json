@@ -3,8 +3,138 @@
     "id": "about",
     "title": "About skills",
     "text": [
-      "- Here you can find non-class skills added in Sanctuary of Exile",
+      "- Here you can find class changes, new character mechanics and non-class skills added in Sanctuary of Exile",
       "- For vanilla skills, please refer to [Vanilla PD2 Wiki](https://wiki.projectdiablo2.com/wiki/Main_Page)"
+    ]
+  },
+  {
+    "id": "spirit",
+    "title": "Spirit and auras",
+    "text": [
+      "- Every class and mercenary starts with 100 Spirit. You can check your Spirit in Advanced Stats (8 by default)",
+      "- Activating an aura reserves Spirit. This applies to both auras from items and your skill tree",
+      "- Your mercenary’s native aura does not reserve Spirit",
+      "- If you have the same aura on multiple items, the levels add up and you only reserve Spirit once",
+      "- You can now have more than one aura active from the same item",
+      "- If you do not have enough Spirit, the aura will be marked as `INACTIVE`",
+      "- Auras are activated in the below order:",
+      "  - Right skill, left skill, left hand, right hand, body armor, helmet, gloves, boots, amulet, left ring, right ring, belt and remaining sockets",
+      "- Aura Effect and Curse Effect now scale linearly",
+      "- Auras from Sacreds have been moved to unique Mythical Jewels. Runewords still grant their auras"
+    ]
+  },
+  {
+    "id": "skill-quality",
+    "title": "Skill Quality",
+    "text": [
+      "- Skill Quality gives you a percentage of the maximum damage synergy bonus of a skill",
+      "- Eg. if maxing all synergies gives you 400% additional damage, having 50% Skill Quality gives you 200% additional damage",
+      "- Please mind that this does not work with skills native to your class",
+      "- You can add Skill Quality to your rings and amulet with [Anointments](app:anointments)"
+    ]
+  },
+  {
+    "id": "critical-strike",
+    "title": "Critical Strike",
+    "text": [
+      "- Deadly Strike has been replaced with Critical Strike",
+      "- Each attack and spell has its own base Critical Strike Chance. Bonuses to base chance are added before Increased Critical Strike Chance is applied",
+      "- Eg. if your skill has 5% base chance and you have 100% Increased Critical Strike Chance, you have 10% chance to crit",
+      "- Base Critical Strike Damage Multiplier is 150%",
+      "- Each point in Energy gives you 1% Increased Spell Critical Strike Chance",
+      "- Direct physical, elemental and magic damage can crit. This also applies to triggered spells and skills like Thunder Storm and Holy Fire",
+      "- Splash damage uses the same roll as the initial hit",
+      "- All summons, including traps, can crit. They benefit from your Global Critical Strike Chance and bonuses to Summon Critical Strike Chance",
+      "- Mercenaries use Critical Strike Chance from their own equipment",
+      "- Poison, Open Wounds, periodic damage (eg. Firewall) and retaliatory damage (eg. Thorns) cannot crit",
+      "- Explosions have 0% base chance to crit. You need a bonus to base Critical Strike Chance to be able to crit with them"
+    ]
+  },
+  {
+    "id": "cast-on-crit",
+    "title": "Cast on Attack Critical Strike",
+    "text": [
+      "- You have 100% chance to cast the skill when you crit with a melee or projectile attack",
+      "- Spell critical strikes cannot trigger the skill",
+      "- The internal cooldown is 4 frames (160ms). Eg. with 100% Trigger Cooldown Recovery Rate the cooldown is 80ms"
+    ]
+  },
+  {
+    "id": "charges",
+    "title": "Power Charges, Frenzy Charges and Rage",
+    "text": [
+      "- By default you can have up to 3 Power Charges and 3 Frenzy Charges. Both last 8 seconds and benefit from Charge Duration",
+      "- Each Power Charge grants 50% Increased Global Critical Strike Chance",
+      "- Each Frenzy Charge grants 5% Fire, Cold, Lightning and Poison Mastery and 1% Projectile Attack Damage Multiplier",
+      "- Rage lasts 10 seconds and stacks up to 10 times by default",
+      "- Each stack of Rage grants 1% Melee Attack Damage Multiplier and 1% Projectile Attack Damage Multiplier",
+      "- Rage benefits from Buff Effect and Skill Duration and no longer grants Increased Attack Speed"
+    ]
+  },
+  {
+    "id": "damage-multipliers",
+    "title": "Damage multipliers and damage over time",
+    "text": [
+      "- Melee and Projectile Attack Damage Multipliers apply to all damage types dealt by the respective attack. They also work on mercenaries",
+      "- Damage over Time Multiplier works with attacks and spells, including Poison and Open Wounds",
+      "- All three bonuses are multiplicative and apply before damage reduction. Please mind that they do not show up in the skill damage tooltip",
+      "- By default you can have up to 3 stacks of Open Wounds on a single enemy",
+      "- Poison and Open Wounds dealing damage faster means you deal the same amount of damage over a shorter period of time",
+      "- On kill explosions deal a percentage of the killed monster’s life. Resistance pierce affects the damage dealt and Skill Area of Effect affects the radius"
+    ]
+  },
+  {
+    "id": "damage-taken-as",
+    "title": "Damage taken as",
+    "text": [
+      "- Eg. with 20% of Physical Damage taken as Fire, a hit for 100 physical damage becomes 80 physical and 20 fire damage before your resistances, damage reduction and absorbs are applied",
+      "- All conversions happen at the same time. You cannot convert the same damage twice",
+      "- If the total exceeds 100%, all values are reduced proportionally",
+      "- Works with hits and periodic damage with the exception of Open Wounds, Poison, Crushing Blow and native burning damage"
+    ]
+  },
+  {
+    "id": "dispersion",
+    "title": "Dispersion",
+    "text": [
+      "- Aura that grants 5% Magic Resistance at level 1 and 1% per level",
+      "- Reserves 100 Spirit",
+      "- Radius starts at 12 yards and increases by 0.6 yards per level"
+    ]
+  },
+  {
+    "id": "malevolence",
+    "title": "Malevolence",
+    "text": [
+      "- Aura that reduces enemy Poison Resistance by 12% at level 1 and an additional 2% per level",
+      "- Reserves 100 Spirit",
+      "- Radius starts at 14.5 yards and increases by 0.6 yards per level"
+    ]
+  },
+  {
+    "id": "bone-nova",
+    "title": "Bone Nova",
+    "text": [
+      "- Has 2% damage synergy per level for the purpose of Skill Quality",
+      "  - At first level, deals 1000-1500 magic damage",
+      "  - At levels 2-8, receives additional 6-12 magic damage",
+      "  - At levels 9-16, receives additional 12-18 magic damage",
+      "  - At levels 17-22, receives additional 24-30 magic damage",
+      "  - At levels 23-28, receives additional 45-51 magic damage",
+      "  - At levels 29+, receives additional 66-75 damage"
+    ]
+  },
+  {
+    "id": "other-skills",
+    "title": "Other non-class skills",
+    "text": [
+      "- Armageddon from Armageddon’s Blade now benefits from Skill Duration and Skill Area of Effect",
+      "- Thunder Storm self-aura now benefits from Skill Frequency",
+      "- Blade Dance - Now has 5% base critical strike chance",
+      "- Below skills now benefit from Skill Quality:",
+      "  - Colossal Meteor - 4% fire and physical synergy",
+      "  - Sealed Fate - 15% damage synergy",
+      "  - Arcane Tornado Shot - 4% damage synergy"
     ]
   },
   {
@@ -12,9 +142,10 @@
     "title": "Frailty",
     "text": [
       "Frailty is a new aura that reduces enemy physical resistance: ",
-      "- Reduces enemy physical resistance - starts at 15% and receives 1% additional reduction per level",
+      "- Reduces enemy physical resistance - starts at 10% and receives 1% additional reduction per level",
       "- Reduces enemy defense - min. 25%, max 90%",
-      "- Can break immunities"
+      "- Can break immunities",
+      "- Base range is 13.2 yards"
     ]
   },
   {
@@ -28,12 +159,13 @@
       "- Scales with +skills",
       "- Freezes enemies for 0.2 seconds",
       "- Deals cold damage per level:",
-      "  - On level 1 deals 28-40 damage",
-      "  - On levels 2-8 deals additional 8-16 damage",
-      "  - On levels 9-16 deals additional 20-24 damage",
-      "  - On levels 17-22 deals additional 60-64 damage",
-      "  - On levels 23-28 deals additional 120-128 damage",
-      "  - On levels 29+ deals additional 180-192 damage"
+      "  - At first level, deals 14-20 damage",
+      "  - At levels 2-8, receives additional 4-12 damage",
+      "  - At levels 9-16, receives additional 10-12 damage",
+      "  - At levels 17-22, receives additional 30-32 damage",
+      "  - At levels 23-28, receives additional 60-64 damage",
+      "  - At levels 29+, receives additional 90-96 damage",
+      "- Has 6% damage synergy for the purpose of Skill Quality"
     ]
   },
   {
@@ -41,7 +173,7 @@
     "title": "Reinforce",
     "text": [
       "New defensive skill that allows scaling of %PDR, flat PDR and MDR with base defence:",
-      "- scales of BASE defense from items + bonus from dexterity - this means that any % enhanced defense is not taken into account",
+      "- Scales with base defense from items and Dexterity. Enhanced Defense is not taken into account",
       "- Gain 2 physical damage reduction per base defense according to formula",
       "  - 1000 - 34 * base skill level",
       "- Gain 1% physical damage reduction per base defense according to formula",
@@ -100,7 +232,8 @@
       "- Bone spear:",
       "  - Name changed to Shattered Marrow",
       "  - On hit it forks to nearby enemies",
-      "  - Gain additional forks at base level 10 an 20",
+      "  - Gains additional forks at base levels 10 and 20",
+      "  - Initial hit deals 25% more damage per unused fork. This bonus is applied before the critical strike",
       "- Bone spirit:",
       "  - No longer tracks enemies",
       "  - On impact with enemy or wall, leaves a unholy ground that deals magic damage over time",
@@ -110,7 +243,18 @@
       "- Lower resist curse:",
       "  - Will now also reduce magic resist but at half the rate of elemental resistances reduction",
       "- Revives:",
-      "  - Now permanent"
+      "  - Now permanent",
+      "- Soulrend:",
+      "  - Increased damage over time by 100%",
+      "  - Increased damage synergy from 5% to 8%",
+      "  - Increased hit damage by 25%",
+      "- Base Critical Strike Chance:",
+      "  - 2% - Bone Wall",
+      "  - 3% - Raise Skeleton, Raise Skeletal Mage, Bone Prison, Raise Skeletal Archer",
+      "  - 4% - Teeth, Shattered Marrow",
+      "  - 5% - Clay Golem, Blood Golem, Poison Dagger, Revive, Fire Golem",
+      "  - 6% - Iron Golem",
+      "  - 7% - Dark Pact, Corpse Explosion, Soulrend"
     ]
   },
   {
@@ -119,7 +263,18 @@
     "text": [
       "- Glacial Spike",
       "  - Glacial Spike no longer freezes and explodes",
-      "  - Now forks to max 3 nearby enemies (starts at 1, 1 additional at levels 15 and 25)"
+      "  - Now forks to max 3 nearby enemies (starts at 1, 1 additional at levels 15 and 25)",
+      "- Thunderstorm:",
+      "  - Reduced synergy damage from 8% to 5%",
+      "- Base Critical Strike Chance:",
+      "  - 1% - Thunderstorm",
+      "  - 2% - Combustion",
+      "  - 3% - Lesser Hydra, Frozen Orb",
+      "  - 4% - Charged Bolt, Blizzard",
+      "  - 5% - Nova, Hydra, Ice Barrage",
+      "  - 6% - Frost Nova, Glacial Spike",
+      "  - 7% - Ice Blast, Chain Lightning",
+      "  - 8% - Fire Bolt, Ice Bolt, Blaze, Fireball, Meteor"
     ]
   },
   {
@@ -137,10 +292,30 @@
       "  - The damage over time from ground effect benefits from magic mastery",
       "  - The regeneration scales with LEVELS, not BASE LEVELS (so it does not stop at hard 20 points)",
       "  - Has added Attack Rating bonus",
+      "  - The damage over time holy ground will no longer spawn on cursor when attacking with shift",
+      "  - Only the initial hit can critically strike, not the DoT ground",
       "- Holy Sword: ",
       "  - No longer requires two handed sword to function - now works with every melee weapon type",
       "  - No longer only adds % damage to undead and demons - now adds damage % to all enemies, but at half rate as before",
-      "  - Adds magic damage to your melee attacks"
+      "  - Adds magic damage to your melee attacks",
+      "- Holy Bolt:",
+      "  - You can no longer heal yourself with your own Holy Bolt",
+      "- Blessed Aim:",
+      "  - Now provides +25% and 5% bonus per level to “Increased Global Critical Strike Chance”",
+      "- Conviction:",
+      "  - No longer reduces poison resistance",
+      "- Vengeance:",
+      "  - Vengeance chains now take into account all bonuses to skill levels",
+      "- Joust:",
+      "  - Now provides +50% Increased Melee Critical Strike Chance on first level and 10% Increased Melee Critical Strike Chance per level",
+      "  - Now the Melee Critical Strike Chance buff lasts for the entire Joust duration - previously it was only applied to the Joust attack itself",
+      "- Base Critical Strike Chance:",
+      "  - 2% - Holy Freeze, Holy Shock, Sanctuary",
+      "  - 3% - Charge, Fist of The Heavens, Joust",
+      "  - 4% - Smite, Zeal",
+      "  - 5% - Vengeance",
+      "  - 6% - Holy Bolt, Blessed Hammer, Divine Judgement",
+      "  - 7% - Sacrifice, Holy Light"
     ]
   },
   {
@@ -151,13 +326,22 @@
       "  - New skill that replaced Guided Arrow",
       "  - Shoots a projectile that creates a tornado at the end of its range or on collision, that lingers for 1 second",
       "  - Tornado creates secondary projectiles",
-      "  - Main and secondary projectiles deal 20% of weapon damage",
+      "  - Main and secondary projectiles deal 25% of weapon damage",
       "  - Has added Attack Rating bonus",
       "  - Receives additional projectile on base level 20",
       "  - The main projectiles do not pierce",
       "  - Secondary projectiles do pierce",
-      "  - Can mana leech, life leech, critical/deadly strike, apply crushing blow",
+      "  - Can mana leech, life leech, crit, apply crushing blow",
       "  - Can proc on striking effects",
+      "  - Reduced damage synergy from 6% to 5%",
+      "  - Increased next hit delay from 8 to 9 frames",
+      "  - Increased first level mana cost from 16 to 21",
+      "  - Damage per level reduced:",
+      "  - At first level, deals 1-2 damage",
+      "  - At levels 9-16, receives additional 1-1 damage",
+      "  - At levels 17-22, receives additional 1-2 damage",
+      "  - At levels 23-28, receives additional 2-3 damage",
+      "  - At levels 29+, receives additional 6-7 damage",
       "- Frostgale:",
       "  - New skill that replaced Charged Strike",
       "  - Hit your enemy and create multiple twisters",
@@ -167,12 +351,25 @@
       "  - Has added Attack Rating bonus",
       "  - Conjures 3 twisters at level 1",
       "  - Conjure additional twister per 5 levels",
-      "  - Can mana leech, life leech, critical/deadly strike, apply crushing blow and proc effects",
+      "  - Can mana leech, life leech, crit, apply crushing blow and proc effects",
       "  - Can proc on striking effects",
+      "  - Increased next hit delay from 4 to 6 frames",
       "- Magic Arrow",
       "  - Now receives synergy from Tornado Shot",
       "- Lightning Strike",
-      "  - Now receives synergy from Frostgale"
+      "  - Now receives synergy from Frostgale",
+      "- Multiple Shot:",
+      "  - Shoots 5 arrows at level 1, up to 25 arrows",
+      "  - Starts with 50% Enhanced Damage and gains 4% per level",
+      "- Critical Strike:",
+      "  - Now provides +50% Increased Melee Critical Strike Chance at level 1 and +10% Increased Melee Critical Strike Chance per level",
+      "  - Now provides +25% Increased Projectile Critical Strike Chance at level 1 and +7% Increased Projectile Critical Strike Chance per level",
+      "- Base Critical Strike Chance:",
+      "  - 3% - Multiple Shot, Lightning Fury, Tornado Shot",
+      "  - 4% - Strafe",
+      "  - 5% - Magic Arrow, Fire Arrow, Cold Arrow, Exploding Arrow, Ice Arrow, Lightning Bolt, Freezing Arrow, Valkyrie, Lightning Strike, Immolation Arrow",
+      "  - 6% - Jab, Power Strike, Frostgale, Fend",
+      "  - 7% - Poison Javelin, Plague Javelin"
     ]
   },
   {
@@ -193,9 +390,60 @@
       "  - Leeches life and mana",
       "  - Can proc on strike modifiers",
       "  - Added Attack Rating bonus",
+      "  - Damage per level reduced:",
+      "  - At first level, deals 2-4 damage",
+      "  - At levels 2-8, receives additional 2-2 damage",
+      "  - At levels 9-16, receives additional 2-2 damage",
+      "  - At levels 17-22, receives additional 3-4 damage",
+      "  - At levels 23-28, receives additional 5-6 damage",
+      "  - At levels 29+, receives additional 8-9 damage",
+      "  - Increased mana cost by 40%",
       "- Frenzy",
       "  - No longer requires two weapons to work",
-      "  - Synergy changed from Perforate to Bash"
+      "  - Synergy changed from Perforate to Bash",
+      "- Melee Weapon Mastery:",
+      "  - Works with all melee weapons",
+      "  - 50% Increased Melee Attack Critical Strike Chance at level 1 and 10% per level",
+      "- Throwing Mastery:",
+      "  - 25% Increased Projectile Attack Critical Strike Chance at level 1 and 7% per level",
+      "- Base Critical Strike Chance:",
+      "  - 3% - Perforate",
+      "  - 4% - Split Throw, Frenzy",
+      "  - 5% - Leap Attack, Double Swing, Double Throw, Whirlwind",
+      "  - 6% - Leap, War Cry",
+      "  - 7% - Berserk",
+      "  - 8% - Bash, Concentrate"
+    ]
+  },
+  {
+    "id": "druid-class-changes",
+    "title": "Druid class changes",
+    "text": [
+      "- Spirit of Barbs:",
+      "  - 35% Increased Melee Critical Strike Chance at level 1 and 8% per level",
+      "  - 15% Increased Spell Critical Strike Chance at level 1 and 5% per level",
+      "- Arctic Blast:",
+      "  - Only explosion is able to critically strike",
+      "- Base Critical Strike Chance:",
+      "  - 2% - Armageddon",
+      "  - 3% - Hurricane, Tornado, Volcano, Rabies, Summon Dire Wolf, Eruption, Summon Spirit Wolf, Raven",
+      "  - 4% - Fury",
+      "  - 5% - Summon Grizzly, Twister, Fire Claws, Maul, Feral Rage",
+      "  - 6% - Arctic Blast, Shock Wave, Molten Boulder"
+    ]
+  },
+  {
+    "id": "assassin-class-changes",
+    "title": "Assassin class changes",
+    "text": [
+      "- Base Critical Strike Chance:",
+      "  - 1% - Blade Fury",
+      "  - 2% - Blade Shield",
+      "  - 3% - Charged Bolt Sentry",
+      "  - 4% - Chain Lightning Sentry",
+      "  - 5% - Tiger Strike, Dragon Claw, Wake of Fire Sentry, Cobra Strike, Claws of Thunder, Dragon Tail, Mind Blast, Blades of Ice, Fists of Fire, Dragon Talon, Phoenix Strike, Fire Burst",
+      "  - 6% - Dragon Flight, Psychic Hammer, Shadow Master, Death Sentry",
+      "  - 7% - Shadow Warrior, Blade Sentinel"
     ]
   }
 ]

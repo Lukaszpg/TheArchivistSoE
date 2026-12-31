@@ -39,7 +39,8 @@
     "id": "gems",
     "title": "Perfect Gem multiplication recipe",
     "text": [
-      "Any perfect gem in non-stacked form + 10x Crystallised Cindersoul = 50x of that gem"
+      "- `1x Perfect Gem` in non-stacked form + `25x Crystallised Cindersoul` = 50x of that gem",
+      "- In Damnation Mode you need `50x Crystallised Cindersoul`"
     ]
   },
   {
@@ -96,15 +97,6 @@
       "- Hatred Orb of Runes - 12% occurence rate",
       "- Hatred Orb of Currency - 10% occurence rate",
       "Recipe: Infernal Kiln + 25x Crystallised Cindersoul + 1x Any Hatred Orb"
-    ]
-  },
-  {
-    "id": "corrupted-essences",
-    "title": "Obtain Corrupted Essences",
-    "text": [
-      "- Infernal Kiln + 1x Any Perfect Essence + 1x Crystallised Cindersoul = Essence of Insanity",
-      "- Infernal Kiln + 1x Any Perfect Essence + 1x Crystallised Cindersoul + 1x Key = Essence of Hysteria"
-
     ]
   }
 ]
